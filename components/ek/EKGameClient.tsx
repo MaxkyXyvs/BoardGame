@@ -19,6 +19,7 @@ export default function EKGameClient({ roomId }: { roomId: string }) {
   const [defuseIndex, setDefuseIndex] = useState<number>(0);
   const [showGallery, setShowGallery] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
+  const [isConnected, setIsConnected] = useState(true);
   const prevStateRef = React.useRef<any>(null);
 
   const copyRoomId = () => {
@@ -84,16 +85,24 @@ export default function EKGameClient({ roomId }: { roomId: string }) {
   useEffect(() => {
     const socket = getSocket();
     setPlayerId(socket.id || '');
+    setIsConnected(socket.connected);
 
     // Rejoin / sync state just in case socket disconnected or we just routed here
     const savedName = localStorage.getItem(`nickname_${roomId}`);
     socket.emit('join_room', { roomId, name: savedName || 'ผู้เล่นนิรนาม' });
 
-    // If we refresh and lose socket connection, we should probably go back to home
-    if (!socket.connected) {
-      router.push('/');
-      return;
-    }
+    const handleConnect = () => {
+      setIsConnected(true);
+      setPlayerId(socket.id || '');
+      socket.emit('join_room', { roomId, name: savedName || 'ผู้เล่นนิรนาม' });
+    };
+
+    const handleDisconnect = () => {
+      setIsConnected(false);
+    };
+
+    socket.on('connect', handleConnect);
+    socket.on('disconnect', handleDisconnect);
 
     socket.on('room_update', (state: any) => {
       setGameState(state);
@@ -108,15 +117,12 @@ export default function EKGameClient({ roomId }: { roomId: string }) {
       alert(msg);
     });
 
-    socket.on('disconnect', () => {
-      router.push('/');
-    });
-
     sounds.play('ekBGM');
 
     return () => {
+      socket.off('connect', handleConnect);
+      socket.off('disconnect', handleDisconnect);
       socket.off('room_update');
-      socket.off('disconnect');
       sounds.stop('ekBGM');
     };
   }, [roomId, router]);
@@ -612,6 +618,22 @@ export default function EKGameClient({ roomId }: { roomId: string }) {
         </div>
       )}
       {showGallery && <EKGallery onClose={() => setShowGallery(false)} />}
+
+      {!isConnected && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center animate-in fade-in duration-200">
+          <div className="glass-panel border-rose-500/30 rounded-3xl p-8 max-w-sm flex flex-col items-center gap-4 shadow-2xl relative overflow-hidden bg-slate-900/90 text-slate-200">
+            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-rose-500 to-transparent" />
+            <div className="w-16 h-16 rounded-full border border-rose-500/20 bg-rose-950/20 flex items-center justify-center mb-2 animate-bounce">
+              <span className="text-3xl">⚠️</span>
+            </div>
+            <h3 className="text-lg font-bold text-white">การเชื่อมต่อขาดหาย</h3>
+            <p className="text-xs text-rose-300/60 leading-relaxed max-w-[240px]">
+              สัญญาณอินเทอร์เน็ตหลุดชั่วคราว กำลังพยายามเชื่อมต่อห้องเล่นเกมใหม่อีกครั้ง...
+            </p>
+            <div className="w-8 h-8 rounded-full border-2 border-rose-500/20 border-t-rose-500 animate-spin mt-2"></div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

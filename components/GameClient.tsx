@@ -22,6 +22,7 @@ export default function GameClient({ roomId }: { roomId: string }) {
   const [roleRevealed, setRoleRevealed] = useState(false);
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
   const [nightFeedback, setNightFeedback] = useState<string | null>(null);
+  const [isConnected, setIsConnected] = useState(true);
   const roomRef = useRef<GameRoom | null>(null);
 
   useEffect(() => {
@@ -36,15 +37,22 @@ export default function GameClient({ roomId }: { roomId: string }) {
 
     const socket = getSocket();
     setMyId(socket.id || '');
+    setIsConnected(socket.connected);
 
     socket.emit('join_room', { roomId, name: savedName || 'ผู้เล่นนิรนาม' });
 
     const handleConnect = () => {
+      setIsConnected(true);
       setMyId(socket.id || '');
       socket.emit('join_room', { roomId, name: savedName || 'ผู้เล่นนิรนาม' });
     };
 
+    const handleDisconnect = () => {
+      setIsConnected(false);
+    };
+
     socket.on('connect', handleConnect);
+    socket.on('disconnect', handleDisconnect);
 
     socket.on('room_update', (updatedRoom: GameRoom) => {
       const prevRoom = roomRef.current;
@@ -85,6 +93,7 @@ export default function GameClient({ roomId }: { roomId: string }) {
 
     return () => {
       socket.off('connect', handleConnect);
+      socket.off('disconnect', handleDisconnect);
       socket.off('room_update');
       socket.off('join_error');
       socket.off('game_error');
@@ -319,6 +328,22 @@ export default function GameClient({ roomId }: { roomId: string }) {
       <div className="text-center text-[9px] font-mono text-slate-700 py-2 border-t border-white/[0.04]">
         WEREWOLF DELUXE CLIENT • ROOM {roomId}
       </div>
+
+      {!isConnected && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center animate-in fade-in duration-200">
+          <div className="glass-panel border-amber-500/30 rounded-3xl p-8 max-w-sm flex flex-col items-center gap-4 shadow-2xl relative overflow-hidden bg-slate-900/90">
+            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-amber-500 to-transparent" />
+            <div className="w-16 h-16 rounded-full border border-amber-500/20 bg-amber-950/20 flex items-center justify-center mb-2 animate-bounce">
+              <span className="text-3xl">⚠️</span>
+            </div>
+            <h3 className="text-lg font-bold text-white">การเชื่อมต่อขาดหาย</h3>
+            <p className="text-xs text-slate-400 leading-relaxed max-w-[240px]">
+              สัญญาณอินเทอร์เน็ตหลุดชั่วคราว กำลังพยายามเชื่อมต่อห้องเล่นเกมใหม่อีกครั้ง...
+            </p>
+            <div className="w-8 h-8 rounded-full border-2 border-amber-500/20 border-t-amber-500 animate-spin mt-2"></div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

@@ -20,6 +20,12 @@ const notoLao = Noto_Sans_Lao({
 export const metadata: Metadata = {
   title: "BoardGame Hub - แหล่งรวมบอร์ดเกมออนไลน์",
   description: "ระบบช่วยเล่นบอร์ดเกมออนไลน์ฟรี ภาษาไทย 100% เล่นง่ายผ่านหน้าเว็บ",
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "BoardGame Hub",
+  },
 };
 
 // viewport-fit=cover: tells Safari to use the full screen including notch/home-indicator area
@@ -43,6 +49,24 @@ export default function RootLayout({
         <LanguageProvider>
           {children}
         </LanguageProvider>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              if ('serviceWorker' in navigator) {
+                window.addEventListener('load', function() {
+                  navigator.serviceWorker.register('/sw.js').then(
+                    function(reg) {
+                      console.log('SW registered: ', reg.scope);
+                    },
+                    function(err) {
+                      console.log('SW registration failed: ', err);
+                    }
+                  );
+                });
+              }
+            `,
+          }}
+        />
       </body>
     </html>
   );

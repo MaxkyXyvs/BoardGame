@@ -22,6 +22,7 @@ export default function TienLenGameClient({ roomId }: TienLenGameClientProps) {
   const [playerId, setPlayerId] = useState<string>('');
   const [isCopied, setIsCopied] = useState(false);
   const [selectedCardIds, setSelectedCardIds] = useState<string[]>([]);
+  const [isConnected, setIsConnected] = useState(true);
   
   // Drawer states
   const [showLogDrawer, setShowLogDrawer] = useState(false);
@@ -96,12 +97,22 @@ export default function TienLenGameClient({ roomId }: TienLenGameClientProps) {
     const savedName = localStorage.getItem(`nickname_${roomId}`);
     const socket = getSocket();
     setPlayerId(socket.id || '');
+    setIsConnected(socket.connected);
 
     socket.emit('join_room', { roomId, name: savedName || 'ผู้เล่นสิบสาม' });
 
-    if (!socket.connected) {
-      router.push('/');
-    }
+    const handleConnect = () => {
+      setIsConnected(true);
+      setPlayerId(socket.id || '');
+      socket.emit('join_room', { roomId, name: savedName || 'ผู้เล่นสิบสาม' });
+    };
+
+    const handleDisconnect = () => {
+      setIsConnected(false);
+    };
+
+    socket.on('connect', handleConnect);
+    socket.on('disconnect', handleDisconnect);
 
     sounds.play('dalmutiBGM');
 
@@ -120,6 +131,8 @@ export default function TienLenGameClient({ roomId }: TienLenGameClientProps) {
     });
 
     return () => {
+      socket.off('connect', handleConnect);
+      socket.off('disconnect', handleDisconnect);
       socket.off('room_update');
       socket.off('join_error');
       socket.off('game_error');
@@ -529,6 +542,21 @@ export default function TienLenGameClient({ roomId }: TienLenGameClientProps) {
             </div>
           )}
 
+        </div>
+      )}
+      {!isConnected && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center animate-in fade-in duration-200">
+          <div className="glass-panel border-emerald-500/30 rounded-3xl p-8 max-w-sm flex flex-col items-center gap-4 shadow-2xl relative overflow-hidden bg-slate-900/90 text-slate-200">
+            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-emerald-500 to-transparent" />
+            <div className="w-16 h-16 rounded-full border border-emerald-500/20 bg-emerald-950/20 flex items-center justify-center mb-2 animate-bounce">
+              <span className="text-3xl">⚠️</span>
+            </div>
+            <h3 className="text-lg font-bold text-white">การเชื่อมต่อขาดหาย</h3>
+            <p className="text-xs text-slate-400 leading-relaxed max-w-[240px]">
+              สัญญาณอินเทอร์เน็ตหลุดชั่วคราว กำลังพยายามเชื่อมต่อห้องเล่นเกมใหม่อีกครั้ง...
+            </p>
+            <div className="w-8 h-8 rounded-full border-2 border-emerald-500/20 border-t-emerald-500 animate-spin mt-2"></div>
+          </div>
         </div>
       )}
     </div>
