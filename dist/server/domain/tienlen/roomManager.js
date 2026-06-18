@@ -1,5 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.rooms = void 0;
 exports.saveToRedis = saveToRedis;
 exports.loadFromRedis = loadFromRedis;
 exports.createRoom = createRoom;
@@ -9,11 +10,11 @@ exports.leaveRoom = leaveRoom;
 exports.resetRoom = resetRoom;
 exports.filterStateForPlayer = filterStateForPlayer;
 const redisClient_1 = require("../../infrastructure/redisClient");
-const rooms = {};
+exports.rooms = {};
 async function saveToRedis(roomId) {
     if (!redisClient_1.redis)
         return;
-    const room = rooms[roomId];
+    const room = exports.rooms[roomId];
     if (room) {
         try {
             await redisClient_1.redis.set(`tienlen_room:${roomId}`, JSON.stringify(room), 'EX', 86400); // 24h TTL
@@ -29,7 +30,7 @@ async function loadFromRedis(roomId) {
     try {
         const data = await redisClient_1.redis.get(`tienlen_room:${roomId}`);
         if (data) {
-            rooms[roomId] = JSON.parse(data);
+            exports.rooms[roomId] = JSON.parse(data);
             return true;
         }
     }
@@ -79,14 +80,14 @@ function createRoom(hostId) {
         instantWinWinnerId: null,
         instantWinReason: null,
     };
-    rooms[roomId] = newRoom;
+    exports.rooms[roomId] = newRoom;
     return newRoom;
 }
 function getRoom(roomId) {
-    return rooms[roomId];
+    return exports.rooms[roomId];
 }
 function joinRoom(roomId, playerId, playerName) {
-    const room = rooms[roomId];
+    const room = exports.rooms[roomId];
     if (!room)
         return false;
     // Check if player with same name already exists (reconnection)
@@ -126,7 +127,7 @@ function joinRoom(roomId, playerId, playerName) {
     return true;
 }
 function leaveRoom(roomId, playerId) {
-    const room = rooms[roomId];
+    const room = exports.rooms[roomId];
     if (!room)
         return;
     if (room.players[playerId]) {
@@ -143,7 +144,7 @@ function leaveRoom(roomId, playerId) {
         // Clean up empty room
         const activeConnected = Object.values(room.players).filter(p => p.isConnected).length;
         if (activeConnected === 0) {
-            delete rooms[roomId];
+            delete exports.rooms[roomId];
         }
         else if (room.hostId === playerId && room.phase === 'LOBBY') {
             // Reassign host
@@ -191,6 +192,6 @@ function generateRoomId() {
         for (let i = 0; i < 6; i++) {
             id += chars.charAt(Math.floor(Math.random() * chars.length));
         }
-    } while (rooms[id] !== undefined);
+    } while (exports.rooms[id] !== undefined);
     return id;
 }

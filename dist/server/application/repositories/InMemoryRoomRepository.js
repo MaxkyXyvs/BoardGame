@@ -1,5 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.rooms = void 0;
 exports.saveToRedis = saveToRedis;
 exports.loadFromRedis = loadFromRedis;
 exports.createRoom = createRoom;
@@ -20,11 +21,11 @@ exports.modMutePlayer = modMutePlayer;
 const gameEngine_1 = require("../../domain/services/gameEngine");
 const roles_1 = require("../../domain/entities/roles");
 const redisClient_1 = require("../../infrastructure/redisClient");
-const rooms = {};
+exports.rooms = {};
 async function saveToRedis(roomId) {
     if (!redisClient_1.redis)
         return;
-    const room = rooms[roomId.toUpperCase()];
+    const room = exports.rooms[roomId.toUpperCase()];
     if (room) {
         try {
             await redisClient_1.redis.set(`ww_room:${roomId.toUpperCase()}`, JSON.stringify(room), 'EX', 86400); // 24h TTL
@@ -41,7 +42,7 @@ async function loadFromRedis(roomId) {
     try {
         const data = await redisClient_1.redis.get(key);
         if (data) {
-            rooms[roomId.toUpperCase()] = JSON.parse(data);
+            exports.rooms[roomId.toUpperCase()] = JSON.parse(data);
             return true;
         }
     }
@@ -101,7 +102,7 @@ function createRoom(hostId) {
     let roomId = '';
     do {
         roomId = Math.random().toString(36).substring(2, 8).toUpperCase();
-    } while (rooms[roomId]);
+    } while (exports.rooms[roomId]);
     const room = {
         id: roomId,
         hostId,
@@ -125,14 +126,14 @@ function createRoom(hostId) {
         witchPoisonUsed: false,
         bodyguardLastTargetId: null
     };
-    rooms[roomId] = room;
+    exports.rooms[roomId] = room;
     return room;
 }
 function getRoom(roomId) {
-    return rooms[roomId.toUpperCase()];
+    return exports.rooms[roomId.toUpperCase()];
 }
 function deleteRoom(roomId) {
-    delete rooms[roomId.toUpperCase()];
+    delete exports.rooms[roomId.toUpperCase()];
 }
 function joinRoom(roomId, playerId, name) {
     const room = getRoom(roomId);

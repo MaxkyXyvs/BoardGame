@@ -18,24 +18,22 @@ const notoLao = Noto_Sans_Lao({
 });
 
 export const metadata: Metadata = {
-  title: "BoardGame Hub - แหล่งรวมบอร์ดเกมออนไลน์",
+  title: "BoardGame",
   description: "ระบบช่วยเล่นบอร์ดเกมออนไลน์ฟรี ภาษาไทย 100% เล่นง่ายผ่านหน้าเว็บ",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "BoardGame Hub",
+    title: "Board Game",
   },
 };
 
-// viewport-fit=cover: tells Safari to use the full screen including notch/home-indicator area
-// so env(safe-area-inset-*) works correctly
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,       // prevents accidental pinch-zoom during gameplay
+  maximumScale: 1,
   userScalable: false,
-  viewportFit: 'cover',  // required for env(safe-area-inset-*) on iPhone
+  viewportFit: 'cover',
 };
 
 export default function RootLayout({
@@ -45,6 +43,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="th" className={`dark ${kanit.variable} ${notoLao.variable}`}>
+      <head>
+        {/* PWA & favicon icons — added directly to avoid Next.js /icon.png route conflict */}
+        <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+      </head>
       <body className="font-sans bg-slate-950 text-slate-100 min-h-screen antialiased">
         <LanguageProvider>
           {children}

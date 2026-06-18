@@ -3,7 +3,7 @@ import { buildNightTimeline, resolveNightActions, checkWinConditions, processBot
 import { ROLES } from '../../domain/entities/roles';
 import { redis } from '../../infrastructure/redisClient';
 
-const rooms: Record<string, GameRoom> = {};
+export const rooms: Record<string, GameRoom> = {};
 
 export async function saveToRedis(roomId: string): Promise<void> {
   if (!redis) return;

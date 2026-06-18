@@ -23,6 +23,7 @@ export default function TienLenGameClient({ roomId }: TienLenGameClientProps) {
   const [isCopied, setIsCopied] = useState(false);
   const [selectedCardIds, setSelectedCardIds] = useState<string[]>([]);
   const [isConnected, setIsConnected] = useState(true);
+  const [activeReactions, setActiveReactions] = useState<Record<string, string>>({});
   
   // Drawer states
   const [showLogDrawer, setShowLogDrawer] = useState(false);
@@ -130,12 +131,28 @@ export default function TienLenGameClient({ roomId }: TienLenGameClientProps) {
       alert(`⚠️ ${msg}`);
     });
 
+    const handleReaction = ({ playerId: senderId, reaction }: { playerId: string; reaction: string }) => {
+      setActiveReactions(prev => ({ ...prev, [senderId]: reaction }));
+      setTimeout(() => {
+        setActiveReactions(prev => {
+          const next = { ...prev };
+          if (next[senderId] === reaction) {
+            delete next[senderId];
+          }
+          return next;
+        });
+      }, 2000);
+    };
+
+    socket.on('player_reaction', handleReaction);
+
     return () => {
       socket.off('connect', handleConnect);
       socket.off('disconnect', handleDisconnect);
       socket.off('room_update');
       socket.off('join_error');
       socket.off('game_error');
+      socket.off('player_reaction', handleReaction);
       sounds.stop('dalmutiBGM');
     };
   }, [roomId, router]);
@@ -251,6 +268,12 @@ export default function TienLenGameClient({ roomId }: TienLenGameClientProps) {
         >
           {opponentId.startsWith('bot_') ? '🤖' : opponent.name.charAt(0).toUpperCase()}
 
+          {activeReactions[opponentId] && (
+            <div className="absolute -top-7 left-1/2 -translate-x-1/2 text-2xl animate-bounce pointer-events-none z-30 drop-shadow-[0_4px_6px_rgba(0,0,0,0.4)]">
+              {activeReactions[opponentId]}
+            </div>
+          )}
+
           {!opponent.isConnected && (
             <div className="absolute inset-0 rounded-full bg-red-950/80 flex items-center justify-center text-[8px] font-black text-red-400 uppercase">หลุด</div>
           )}
@@ -345,6 +368,24 @@ export default function TienLenGameClient({ roomId }: TienLenGameClientProps) {
         </div>
       </div>
 
+      {/* Emoji Reaction Bar */}
+      <div className="flex justify-center shrink-0 my-1 z-20">
+        <div className="flex gap-1 bg-black/45 backdrop-blur-sm border border-[#10b981]/20 rounded-full px-2.5 py-1 z-10">
+          {['👍', '👎', '😂', '😮', '😡', '💀', '💣'].map(emoji => (
+            <button
+              key={emoji}
+              onClick={() => {
+                sounds.play('click');
+                getSocket().emit('send_reaction', { roomId, reaction: emoji });
+              }}
+              className="hover:scale-125 transition text-base active:scale-95 px-1.5"
+            >
+              {emoji}
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* 2. Main Play Board */}
       {gameState.phase === 'LOBBY' ? (
         <div className="flex-1 flex flex-col lg:flex-row justify-center items-center gap-5 max-w-4xl mx-auto w-full z-10 min-h-0 overflow-y-auto py-3 px-3">
@@ -375,6 +416,7 @@ export default function TienLenGameClient({ roomId }: TienLenGameClientProps) {
                       <span className="text-xs font-bold flex items-center gap-1.5 text-slate-200">
                         {pid.startsWith('bot_') ? '🤖' : '👤'} {player.name}
                         {gameState.hostId === pid && <span className="text-[8px] bg-yellow-500/20 border border-yellow-500/25 text-yellow-400 font-bold px-1 rounded-sm">โฮสต์</span>}
+                        {activeReactions[pid] && <span className="text-lg animate-bounce ml-1">{activeReactions[pid]}</span>}
                       </span>
                       {isHost && pid !== playerId && (
                         <button onClick={() => handleKickPlayer(pid)}
@@ -436,6 +478,22 @@ export default function TienLenGameClient({ roomId }: TienLenGameClientProps) {
 
             {renderOpponentSeat(rightPlayerId, 'right-0 top-1/2 -translate-y-1/2')}
 
+            {/* Pulsing Bot thinking status banner */}
+            {(() => {
+              const curId = gameState.playerOrder[gameState.currentPlayerIndex];
+              const isBot = curId?.startsWith('bot_');
+              if (isBot && gameState.phase === 'PLAYING') {
+                return (
+                  <div className="absolute top-12 left-1/2 -translate-x-1/2 z-20 animate-pulse">
+                    <span className="bg-emerald-950/90 border border-emerald-400/30 text-emerald-400 text-xs px-3 py-1.5 rounded-full font-bold shadow-[0_0_15px_rgba(52,211,153,0.2)]">
+                      🤖 {gameState.players[curId]?.name || 'บอท'} กำลังคิด...
+                    </span>
+                  </div>
+                );
+              }
+              return null;
+            })()}
+
             <div className="w-[52%] lg:w-[46%] aspect-[16/8] flex items-center justify-center relative max-w-[340px]">
               <BombButton
                 selectedCards={selectedCards}
@@ -474,13 +532,20 @@ export default function TienLenGameClient({ roomId }: TienLenGameClientProps) {
               </div>
 
               <div className="text-[10px] px-2.5 py-0.5 rounded bg-black/40 border border-[#10b981]/15 font-bold font-mono">
-                {isMyTurn ? (
-                  <span className="text-emerald-400 animate-pulse">✨ ถึงตาคุณ!</span>
-                ) : (
-                  <span className="text-emerald-300/40">
-                    ตา: {gameState.players[gameState.playerOrder[gameState.currentPlayerIndex]]?.name}
-                  </span>
-                )}
+                {(() => {
+                  const curId = gameState.playerOrder[gameState.currentPlayerIndex];
+                  const curPlayer = gameState.players[curId];
+                  const isBot = curId?.startsWith('bot_');
+                  if (isMyTurn) return <span className="text-emerald-400 animate-pulse">✨ ถึงตาคุณ!</span>;
+                  if (isBot && gameState.phase === 'PLAYING') {
+                    return <span className="text-yellow-400 animate-pulse">🤖 {curPlayer?.name || 'บอท'} (กำลังคิด...)</span>;
+                  }
+                  return (
+                    <span className="text-emerald-300/40">
+                      ตา: {curPlayer?.name || '...'}
+                    </span>
+                  );
+                })()}
               </div>
 
               <div className="flex gap-1.5">
@@ -544,6 +609,12 @@ export default function TienLenGameClient({ roomId }: TienLenGameClientProps) {
 
         </div>
       )}
+      {activeReactions[playerId] && (
+        <div className="fixed bottom-36 left-1/2 -translate-x-1/2 text-4xl animate-bounce pointer-events-none z-50 drop-shadow-[0_6px_10px_rgba(0,0,0,0.6)]">
+          {activeReactions[playerId]}
+        </div>
+      )}
+
       {!isConnected && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center animate-in fade-in duration-200">
           <div className="glass-panel border-emerald-500/30 rounded-3xl p-8 max-w-sm flex flex-col items-center gap-4 shadow-2xl relative overflow-hidden bg-slate-900/90 text-slate-200">

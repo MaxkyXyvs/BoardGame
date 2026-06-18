@@ -1,5 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.dalmutiRooms = void 0;
 exports.saveToRedis = saveToRedis;
 exports.loadFromRedis = loadFromRedis;
 exports.createRoom = createRoom;
@@ -9,11 +10,11 @@ exports.leaveRoom = leaveRoom;
 exports.resetRoom = resetRoom;
 exports.filterStateForPlayer = filterStateForPlayer;
 const redisClient_1 = require("../../infrastructure/redisClient");
-const dalmutiRooms = {};
+exports.dalmutiRooms = {};
 async function saveToRedis(roomId) {
     if (!redisClient_1.redis)
         return;
-    const room = dalmutiRooms[roomId];
+    const room = exports.dalmutiRooms[roomId];
     if (room) {
         try {
             await redisClient_1.redis.set(`dalmuti_room:${roomId}`, JSON.stringify(room), 'EX', 86400); // 24h TTL
@@ -29,7 +30,7 @@ async function loadFromRedis(roomId) {
     try {
         const data = await redisClient_1.redis.get(`dalmuti_room:${roomId}`);
         if (data) {
-            dalmutiRooms[roomId] = JSON.parse(data);
+            exports.dalmutiRooms[roomId] = JSON.parse(data);
             return true;
         }
     }
@@ -77,14 +78,14 @@ function createRoom(hostId) {
         },
         finishOrder: [],
     };
-    dalmutiRooms[roomId] = newRoom;
+    exports.dalmutiRooms[roomId] = newRoom;
     return newRoom;
 }
 function getRoom(roomId) {
-    return dalmutiRooms[roomId];
+    return exports.dalmutiRooms[roomId];
 }
 function joinRoom(roomId, playerId, playerName) {
-    const room = dalmutiRooms[roomId];
+    const room = exports.dalmutiRooms[roomId];
     if (!room)
         return false;
     // Check if player with same name already exists (reconnection)
@@ -121,7 +122,7 @@ function joinRoom(roomId, playerId, playerName) {
     return true;
 }
 function leaveRoom(roomId, playerId) {
-    const room = dalmutiRooms[roomId];
+    const room = exports.dalmutiRooms[roomId];
     if (!room)
         return;
     if (room.players[playerId]) {
@@ -135,7 +136,7 @@ function leaveRoom(roomId, playerId) {
         }
         // If empty or host left in lobby
         if (Object.keys(room.players).filter(pid => room.players[pid].isConnected).length === 0) {
-            delete dalmutiRooms[roomId];
+            delete exports.dalmutiRooms[roomId];
         }
         else if (room.hostId === playerId && room.phase === 'LOBBY') {
             // Reassign host
@@ -155,7 +156,7 @@ function generateRoomId() {
         for (let i = 0; i < 6; i++) {
             id += chars.charAt(Math.floor(Math.random() * chars.length));
         }
-    } while (dalmutiRooms[id] !== undefined);
+    } while (exports.dalmutiRooms[id] !== undefined);
     return id;
 }
 function resetRoom(room) {

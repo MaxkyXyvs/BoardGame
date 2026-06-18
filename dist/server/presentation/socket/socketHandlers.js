@@ -45,6 +45,7 @@ const dalmutiGameEngine = __importStar(require("../../domain/dalmuti/gameEngine"
 const tienlenRoomManager = __importStar(require("../../domain/tienlen/roomManager"));
 const tienlenGameEngine = __importStar(require("../../domain/tienlen/gameEngine"));
 const activeBotTimers = {};
+const hostMigrationTimers = {};
 function broadcastRoomUpdate(io, room) {
     var _a, _b, _c;
     if ('gameType' in room) {
@@ -77,7 +78,7 @@ function broadcastRoomUpdate(io, room) {
                             broadcastRoomUpdate(io, currentRoom);
                         });
                     }
-                }, 500);
+                }, 1800);
             }
         }
         else if (room.gameType === 'dalmuti') {
@@ -111,7 +112,7 @@ function broadcastRoomUpdate(io, room) {
                             broadcastRoomUpdate(io, currentRoom);
                         });
                     }
-                }, 500);
+                }, 1800);
             }
         }
         else if (room.gameType === 'tienlen') {
@@ -141,7 +142,7 @@ function broadcastRoomUpdate(io, room) {
                             broadcastRoomUpdate(io, currentRoom);
                         });
                     }
-                }, 1000);
+                }, 2000);
             }
         }
     }
@@ -241,6 +242,12 @@ function registerSocketHandlers(io, socket) {
                 room.hostId = socket.id;
                 socket.join(formattedId);
                 socket.emit('join_success', formattedId);
+                if (hostMigrationTimers[formattedId]) {
+                    clearTimeout(hostMigrationTimers[formattedId]);
+                    delete hostMigrationTimers[formattedId];
+                    room.logs.push(`⚡ ผู้ดำเนินรายการเชื่อมต่อกลับเข้ามาแล้ว ยกเลิกการโอนสิทธิ์`);
+                    console.log(`[Host Migration] Cancelled host migration for room ${formattedId} because moderator reconnected.`);
+                }
                 broadcastRoomUpdate(io, room);
             }
             else {
@@ -273,6 +280,13 @@ function registerSocketHandlers(io, socket) {
                         ? tienlenRoomManager.getRoom(formattedId)
                         : wwRoomManager.getRoom(formattedId);
             if (room) {
+                // Cancel host migration if host reconnected
+                if (room.hostId === socket.id && hostMigrationTimers[formattedId]) {
+                    clearTimeout(hostMigrationTimers[formattedId]);
+                    delete hostMigrationTimers[formattedId];
+                    room.logs.push(`⚡ หัวหน้าห้องเชื่อมต่อกลับเข้ามาแล้ว ยกเลิกการโอนสิทธิ์`);
+                    console.log(`[Host Migration] Cancelled host migration for room ${formattedId} because host reconnected.`);
+                }
                 broadcastRoomUpdate(io, room);
             }
         }
@@ -698,12 +712,93 @@ function registerSocketHandlers(io, socket) {
             }
         }
     });
-    // 13. Handle Disconnection
+    // 13. Emoji Reaction Listener
+    socket.on('send_reaction', ({ roomId, reaction }) => {
+        io.to(roomId.toUpperCase()).emit('player_reaction', { playerId: socket.id, reaction });
+    });
+    // 14. Handle Disconnection & Host Migration
     socket.on('disconnect', () => {
-        // Look up rooms where this socket is host or player
-        // Note: in production, you might want mapping or cookies. Here we scan rooms.
-        // For simplicity, we just scan and remove/alert.
-        // Since rooms are short-lived in-memory, we can scan all rooms.
-        // In game mode, we don't immediately remove players to allow reconnects, but in lobby we do.
+        const socketId = socket.id;
+        console.log(`[disconnect] socketId=${socketId}`);
+        const triggerHostMigration = (room, gameType) => {
+            const roomId = room.id;
+            if (hostMigrationTimers[roomId]) {
+                clearTimeout(hostMigrationTimers[roomId]);
+            }
+            hostMigrationTimers[roomId] = setTimeout(() => {
+                delete hostMigrationTimers[roomId];
+                let currentRoom;
+                if (gameType === 'werewolf')
+                    currentRoom = wwRoomManager.getRoom(roomId);
+                else if (gameType === 'exploding_kittens')
+                    currentRoom = ekRoomManager.getRoom(roomId);
+                else if (gameType === 'dalmuti')
+                    currentRoom = dalmutiRoomManager.getRoom(roomId);
+                else if (gameType === 'tienlen')
+                    currentRoom = tienlenRoomManager.getRoom(roomId);
+                if (currentRoom && currentRoom.hostId === socketId) {
+                    // Find first active connected player
+                    const nextHost = Object.values(currentRoom.players).find((p) => p.isConnected && !p.id.startsWith('bot_'));
+                    if (nextHost) {
+                        currentRoom.hostId = nextHost.id;
+                        currentRoom.logs.push(`👑 หัวหน้าห้องขาดการเชื่อมต่อ สิทธิ์หัวหน้าห้องถูกโอนไปให้ ${nextHost.name}`);
+                        broadcastRoomUpdate(io, currentRoom);
+                    }
+                }
+            }, 15000); // 15 seconds
+        };
+        // Werewolf
+        if (wwRoomManager.rooms) {
+            for (const room of Object.values(wwRoomManager.rooms)) {
+                if (room.players[socketId]) {
+                    room.players[socketId].isConnected = false;
+                }
+                if (room.hostId === socketId) {
+                    triggerHostMigration(room, 'werewolf');
+                }
+            }
+        }
+        // Exploding Kittens
+        if (ekRoomManager.ekRooms) {
+            for (const room of Object.values(ekRoomManager.ekRooms)) {
+                const player = room.players[socketId];
+                if (player) {
+                    player.isConnected = false;
+                    room.logs.push(`${player.name} ขาดการเชื่อมต่อ`);
+                    broadcastRoomUpdate(io, room);
+                }
+                if (room.hostId === socketId) {
+                    triggerHostMigration(room, 'exploding_kittens');
+                }
+            }
+        }
+        // Dalmuti
+        if (dalmutiRoomManager.dalmutiRooms) {
+            for (const room of Object.values(dalmutiRoomManager.dalmutiRooms)) {
+                const player = room.players[socketId];
+                if (player) {
+                    player.isConnected = false;
+                    room.logs.push(`${player.name} ขาดการเชื่อมต่อ`);
+                    broadcastRoomUpdate(io, room);
+                }
+                if (room.hostId === socketId) {
+                    triggerHostMigration(room, 'dalmuti');
+                }
+            }
+        }
+        // Tien Len
+        if (tienlenRoomManager.rooms) {
+            for (const room of Object.values(tienlenRoomManager.rooms)) {
+                const player = room.players[socketId];
+                if (player) {
+                    player.isConnected = false;
+                    room.logs.push(`${player.name} ขาดการเชื่อมต่อ`);
+                    broadcastRoomUpdate(io, room);
+                }
+                if (room.hostId === socketId) {
+                    triggerHostMigration(room, 'tienlen');
+                }
+            }
+        }
     });
 }

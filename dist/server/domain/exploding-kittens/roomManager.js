@@ -1,5 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.ekRooms = void 0;
 exports.saveToRedis = saveToRedis;
 exports.loadFromRedis = loadFromRedis;
 exports.createRoom = createRoom;
@@ -9,11 +10,11 @@ exports.leaveRoom = leaveRoom;
 exports.filterStateForPlayer = filterStateForPlayer;
 const redisClient_1 = require("../../infrastructure/redisClient");
 // In-memory store for Exploding Kittens rooms
-const ekRooms = {};
+exports.ekRooms = {};
 async function saveToRedis(roomId) {
     if (!redisClient_1.redis)
         return;
-    const room = ekRooms[roomId];
+    const room = exports.ekRooms[roomId];
     if (room) {
         try {
             await redisClient_1.redis.set(`ek_room:${roomId}`, JSON.stringify(room), 'EX', 86400); // 24h TTL
@@ -29,7 +30,7 @@ async function loadFromRedis(roomId) {
     try {
         const data = await redisClient_1.redis.get(`ek_room:${roomId}`);
         if (data) {
-            ekRooms[roomId] = JSON.parse(data);
+            exports.ekRooms[roomId] = JSON.parse(data);
             return true;
         }
     }
@@ -84,14 +85,14 @@ function createRoom(hostId) {
         favorRequesterId: null,
         winnerId: null,
     };
-    ekRooms[roomId] = newRoom;
+    exports.ekRooms[roomId] = newRoom;
     return newRoom;
 }
 function getRoom(roomId) {
-    return ekRooms[roomId];
+    return exports.ekRooms[roomId];
 }
 function joinRoom(roomId, playerId, playerName) {
-    const room = ekRooms[roomId];
+    const room = exports.ekRooms[roomId];
     if (!room)
         return false;
     // Check if player with same name already exists (reconnection)
@@ -120,7 +121,7 @@ function joinRoom(roomId, playerId, playerName) {
     return true;
 }
 function leaveRoom(roomId, playerId) {
-    const room = ekRooms[roomId];
+    const room = exports.ekRooms[roomId];
     if (!room)
         return;
     if (room.players[playerId]) {
@@ -128,7 +129,7 @@ function leaveRoom(roomId, playerId) {
         delete room.players[playerId];
         // If empty or host left
         if (Object.keys(room.players).length === 0) {
-            delete ekRooms[roomId];
+            delete exports.ekRooms[roomId];
         }
         else if (room.hostId === playerId) {
             // Reassign host
@@ -146,7 +147,7 @@ function generateRoomId() {
         for (let i = 0; i < 6; i++) {
             id += chars.charAt(Math.floor(Math.random() * chars.length));
         }
-    } while (ekRooms[id] !== undefined);
+    } while (exports.ekRooms[id] !== undefined);
     return id;
 }
 // Security: filter out private state

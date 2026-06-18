@@ -1,7 +1,7 @@
 import { GameRoom, Player } from './types';
 import { redis } from '../../infrastructure/redisClient';
 
-const rooms: Record<string, GameRoom> = {};
+export const rooms: Record<string, GameRoom> = {};
 
 export async function saveToRedis(roomId: string): Promise<void> {
   if (!redis) return;

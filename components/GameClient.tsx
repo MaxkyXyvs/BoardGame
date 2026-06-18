@@ -23,6 +23,7 @@ export default function GameClient({ roomId }: { roomId: string }) {
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
   const [nightFeedback, setNightFeedback] = useState<string | null>(null);
   const [isConnected, setIsConnected] = useState(true);
+  const [reactionLog, setReactionLog] = useState<{ id: string; name: string; reaction: string }[]>([]);
   const roomRef = useRef<GameRoom | null>(null);
 
   useEffect(() => {
@@ -89,6 +90,17 @@ export default function GameClient({ roomId }: { roomId: string }) {
       setNightFeedback(feedback);
     });
 
+    const handleReaction = ({ playerId: senderId, reaction }: { playerId: string; reaction: string }) => {
+      const senderName = roomRef.current?.players[senderId]?.name || 'ผู้ดำเนินรายการ';
+      const newLog = { id: Math.random().toString(), name: senderName, reaction };
+      setReactionLog(prev => [newLog, ...prev].slice(0, 3));
+      setTimeout(() => {
+        setReactionLog(prev => prev.filter(x => x.id !== newLog.id));
+      }, 3000);
+    };
+
+    socket.on('player_reaction', handleReaction);
+
     sounds.play('werewolfBGM');
 
     return () => {
@@ -98,6 +110,7 @@ export default function GameClient({ roomId }: { roomId: string }) {
       socket.off('join_error');
       socket.off('game_error');
       socket.off('night_action_feedback');
+      socket.off('player_reaction', handleReaction);
       sounds.stop('werewolfBGM');
     };
   }, [roomId]);
@@ -266,12 +279,28 @@ export default function GameClient({ roomId }: { roomId: string }) {
         />
       )}
 
-      <div className="flex justify-between items-center bg-slate-900/40 border border-slate-800 p-4 rounded-2xl">
-        <div>
-          <span className="text-[9px] font-mono tracking-widest text-slate-500 uppercase">ห้องเล่นเกม</span>
-          <h2 className="text-lg font-black text-white font-mono">{roomId}</h2>
+      <div className="flex flex-col sm:flex-row gap-4 justify-between items-center bg-slate-900/40 border border-slate-800 p-4 rounded-2xl">
+        <div className="flex justify-between items-center w-full sm:w-auto gap-6">
+          <div>
+            <span className="text-[9px] font-mono tracking-widest text-slate-500 uppercase">ห้องเล่นเกม</span>
+            <h2 className="text-lg font-black text-white font-mono">{roomId}</h2>
+          </div>
+          
+          {/* Emoji Reaction Bar */}
+          <div className="flex gap-1 bg-black/40 backdrop-blur-sm border border-slate-800 rounded-full px-2.5 py-1 z-10">
+            {['👍', '👎', '😂', '😮', '😡', '💀', '💣'].map(emoji => (
+              <button
+                key={emoji}
+                onClick={() => { sounds.play('click'); getSocket().emit('send_reaction', { roomId, reaction: emoji }); }}
+                className="hover:scale-125 transition text-base active:scale-95 px-1"
+              >
+                {emoji}
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="text-center">
+
+        <div className="text-center w-full sm:w-auto">
           <span className="text-[9px] font-mono tracking-widest text-slate-500 uppercase">เฟสปัจจุบัน</span>
           <p className="text-xs font-bold text-rose-500">
             {room.status === 'night'
@@ -327,6 +356,16 @@ export default function GameClient({ roomId }: { roomId: string }) {
 
       <div className="text-center text-[9px] font-mono text-slate-700 py-2 border-t border-white/[0.04]">
         WEREWOLF DELUXE CLIENT • ROOM {roomId}
+      </div>
+
+      {/* Floating Reaction Notification List */}
+      <div className="fixed top-20 left-4 z-50 flex flex-col gap-2 pointer-events-none">
+        {reactionLog.map(r => (
+          <div key={r.id} className="bg-slate-900/95 border border-slate-800 rounded-2xl px-4 py-2 text-xs text-slate-200 flex items-center gap-2 shadow-2xl animate-in slide-in-from-left-4 duration-300">
+            <span className="font-bold text-amber-400">{r.name}:</span>
+            <span className="text-lg animate-bounce">{r.reaction}</span>
+          </div>
+        ))}
       </div>
 
       {!isConnected && (

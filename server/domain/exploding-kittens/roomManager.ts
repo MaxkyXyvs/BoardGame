@@ -2,7 +2,7 @@ import { EKGameState, EKPlayer } from './types';
 import { redis } from '../../infrastructure/redisClient';
 
 // In-memory store for Exploding Kittens rooms
-const ekRooms: Record<string, EKGameState> = {};
+export const ekRooms: Record<string, EKGameState> = {};
 
 export async function saveToRedis(roomId: string): Promise<void> {
   if (!redis) return;

@@ -1,7 +1,7 @@
 import { DalmutiGameState, DalmutiPlayer, Card } from './types';
 import { redis } from '../../infrastructure/redisClient';
 
-const dalmutiRooms: Record<string, DalmutiGameState> = {};
+export const dalmutiRooms: Record<string, DalmutiGameState> = {};
 
 export async function saveToRedis(roomId: string): Promise<void> {
   if (!redis) return;

@@ -12,9 +12,10 @@ const RANK_INFO: Record<SocialRank | 'NEUTRAL', { th: string, color: string, act
 interface HierarchyBannerProps {
   gameState: DalmutiGameState;
   playerId: string;
+  activeReactions?: Record<string, string>;
 }
 
-export default function HierarchyBanner({ gameState, playerId }: HierarchyBannerProps) {
+export default function HierarchyBanner({ gameState, playerId, activeReactions }: HierarchyBannerProps) {
   const currentTurnId = gameState.playerOrder[gameState.currentPlayerIndex];
   const players = gameState.playerOrder.map(id => gameState.players[id]);
   const half = Math.ceil(players.length / 2);
@@ -34,7 +35,7 @@ export default function HierarchyBanner({ gameState, playerId }: HierarchyBanner
     return (
       <div
         key={id}
-        className={`flex-shrink-0 flex flex-col items-center justify-center rounded-md border px-1.5 py-0.5 lg:px-3 lg:py-1.5 transition-all duration-200
+        className={`flex-shrink-0 flex flex-col items-center justify-center rounded-md border px-1.5 py-0.5 lg:px-3 lg:py-1.5 transition-all duration-200 relative
           dalmuti-player-chip
           ${isCurrentTurn
             ? info.activeColor + ' dalmuti-chip-turn-glow'
@@ -43,6 +44,11 @@ export default function HierarchyBanner({ gameState, playerId }: HierarchyBanner
           ${isMe ? 'ring-2 ring-white/60' : ''}
         `}
       >
+        {activeReactions && activeReactions[id] && (
+          <div className="absolute -top-6 left-1/2 -translate-x-1/2 text-2xl animate-bounce pointer-events-none z-30 drop-shadow-[0_4px_6px_rgba(0,0,0,0.5)]">
+            {activeReactions[id]}
+          </div>
+        )}
         <span className="text-xs lg:text-base leading-none">{statusIcon ?? info.icon}</span>
         <span className="text-[7px] lg:text-[9px] font-bold uppercase truncate max-w-full leading-none mt-0.5">{info.th}</span>
         <span className={`text-[9px] lg:text-xs font-bold truncate max-w-full leading-tight ${isMe ? 'text-white' : ''}`}>{p.name}</span>
