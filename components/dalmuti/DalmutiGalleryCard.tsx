@@ -1,4 +1,5 @@
 import React from 'react';
+import Image from 'next/image';
 import { DalmutiCardInfo } from '../../utils/dalmutiCards';
 import { useLanguage } from '../LanguageContext';
 
@@ -36,14 +37,18 @@ export default function DalmutiGalleryCard({ card }: DalmutiGalleryCardProps) {
         {/* Top Section */}
         <div className="relative h-3/5 w-full border-b border-white/10 flex flex-col items-center justify-center bg-black/20">
           {card.imageUrl ? (
-            <div 
-              className="absolute inset-0 bg-no-repeat"
-              style={{ 
-                backgroundImage: `url(${card.imageUrl})`,
-                backgroundSize: card.imageScale || 'cover',
-                backgroundPosition: card.imagePosition || 'center'
-              }}
-            />
+            <div className="absolute inset-0 overflow-hidden">
+              <Image
+                src={card.imageUrl}
+                alt={cardName}
+                fill
+                sizes="(max-width: 768px) 120px, 200px"
+                style={{
+                  objectFit: (card.imageScale as any) || 'cover',
+                  objectPosition: card.imagePosition || 'center'
+                }}
+              />
+            </div>
           ) : (
             <div className="absolute inset-0 opacity-20 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-white/20 to-transparent mix-blend-overlay"></div>
           )}

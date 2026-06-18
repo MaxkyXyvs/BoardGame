@@ -1,4 +1,5 @@
 import React from 'react';
+import Image from 'next/image';
 import { Role } from '../types';
 import { useLanguage } from './LanguageContext';
 
@@ -55,14 +56,19 @@ export default function RoleCard({ role, revealed = true }: RoleCardProps) {
           {/* Top Section: Image & Name */}
           <div className="relative h-3/5 w-full border-b border-white/10">
             {role.imageUrl ? (
-              <div 
-                className="absolute inset-0 bg-no-repeat"
-                style={{ 
-                  backgroundImage: `url(${role.imageUrl})`,
-                  backgroundSize: role.imageScale || 'cover',
-                  backgroundPosition: role.imagePosition || 'center'
-                }}
-              />
+              <div className="absolute inset-0 overflow-hidden">
+                <Image
+                  src={role.imageUrl}
+                  alt={roleName || role.nameEn}
+                  fill
+                  sizes="(max-width: 768px) 150px, 240px"
+                  style={{
+                    objectFit: (role.imageScale as any) || 'cover',
+                    objectPosition: role.imagePosition || 'center'
+                  }}
+                  className="transition-all duration-300"
+                />
+              </div>
             ) : (
               <div className="absolute inset-0 bg-gradient-to-b from-white/5 to-transparent" />
             )}

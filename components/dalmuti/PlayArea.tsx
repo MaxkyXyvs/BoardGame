@@ -1,4 +1,5 @@
 import React from 'react';
+import Image from 'next/image';
 import { DalmutiGameState } from './types';
 import { DALMUTI_CARDS } from '../../utils/dalmutiCards';
 
@@ -71,10 +72,19 @@ export default function PlayArea({ gameState, playerId, isMyTurn, selectedCount,
                   >
                     {imageUrl ? (
                       <>
-                        <div className="absolute inset-0 bg-no-repeat opacity-[0.95]"
-                          style={{ backgroundImage: `url(${imageUrl})`, backgroundSize: 'cover', backgroundPosition: cardInfo?.imagePosition || 'center' }}
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/40" />
+                        <div className="absolute inset-0 overflow-hidden opacity-[0.95]">
+                          <Image
+                            src={imageUrl}
+                            alt={card.nameTH}
+                            fill
+                            sizes="120px"
+                            style={{
+                              objectFit: 'cover',
+                              objectPosition: cardInfo?.imagePosition || 'center'
+                            }}
+                          />
+                        </div>
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/40 z-10" />
                       </>
                     ) : (
                       <div className="absolute inset-0 opacity-20 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-white/20 to-transparent mix-blend-overlay" />
@@ -98,7 +108,7 @@ export default function PlayArea({ gameState, playerId, isMyTurn, selectedCount,
                     </span>
 
                     {/* Name — vertical on right side */}
-                    <div className="absolute right-0 top-1 bottom-6 w-[10px] z-10 flex items-center justify-center pointer-events-none bg-gradient-to-l from-black/50 to-transparent backdrop-blur-[1px] rounded-tr-xl">
+                    <div className="absolute right-[2px] top-1 bottom-6 w-[10px] z-10 flex items-center justify-center pointer-events-none bg-gradient-to-l from-black/50 to-transparent backdrop-blur-[1px] rounded-tr-xl">
                       <span 
                         className={`font-bold whitespace-nowrap tracking-wide drop-shadow-md
                           ${isJester ? 'text-purple-200' : isRoyal ? 'text-amber-200' : isNoble ? 'text-red-200' : 'text-slate-200'}`}

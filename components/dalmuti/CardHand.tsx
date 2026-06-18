@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Image from 'next/image';
 import { Card } from './types';
 import { DALMUTI_CARDS } from '../../utils/dalmutiCards';
 import { sounds } from '../../utils/sounds';
@@ -75,10 +76,19 @@ export default function CardHand({ hand, selectedIds, onToggleSelect }: CardHand
               {/* Card image */}
               {imageUrl && (
                 <>
-                  <div className="absolute inset-0 bg-no-repeat opacity-[0.95]"
-                    style={{ backgroundImage: `url(${imageUrl})`, backgroundSize: 'cover', backgroundPosition: cardInfo?.imagePosition || 'center' }}
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/40" />
+                  <div className="absolute inset-0 overflow-hidden opacity-[0.95]">
+                    <Image
+                      src={imageUrl}
+                      alt={card.nameTH}
+                      fill
+                      sizes="100px"
+                      style={{
+                        objectFit: 'cover',
+                        objectPosition: cardInfo?.imagePosition || 'center'
+                      }}
+                    />
+                  </div>
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/40 z-10" />
                 </>
               )}
 
@@ -101,7 +111,7 @@ export default function CardHand({ hand, selectedIds, onToggleSelect }: CardHand
               </span>
 
               {/* Name — vertical on right side */}
-              <div className="absolute right-0 top-1 bottom-6 w-[10px] z-10 flex items-center justify-center pointer-events-none bg-gradient-to-l from-black/50 to-transparent backdrop-blur-[1px] rounded-tr-xl">
+              <div className="absolute right-[2px] top-1 bottom-6 w-[10px] z-10 flex items-center justify-center pointer-events-none bg-gradient-to-l from-black/50 to-transparent backdrop-blur-[1px] rounded-tr-xl">
                 <span 
                   className={`font-black whitespace-nowrap tracking-wide
                     ${isJester ? 'text-purple-200/90' : isRoyal ? 'text-amber-200/90' : isNoble ? 'text-red-200/90' : 'text-slate-200/90'}`}

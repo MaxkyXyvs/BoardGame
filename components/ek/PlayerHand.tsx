@@ -113,7 +113,7 @@ export default function PlayerHand({ hand, selectedCards, onSelectCard }: Player
                 </div>
 
                 <div className={`w-full flex-1 rounded-lg overflow-hidden border ${borderClass} relative min-h-0`}>
-                  <Image src={imageSrc} alt={card.name} fill className="object-cover" />
+                  <Image src={imageSrc} alt={card.name} fill sizes="(max-width: 768px) 80px, 120px" className="object-cover" />
                 </div>
 
                 <div className="w-full text-center font-black text-rose-100/80 border-t border-rose-900/30 mt-0.5 shrink-0 leading-tight"

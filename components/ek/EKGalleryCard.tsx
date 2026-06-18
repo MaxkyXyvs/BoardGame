@@ -1,4 +1,5 @@
 import React from 'react';
+import Image from 'next/image';
 import { EKCardInfo } from '../../utils/ekCards';
 import { useLanguage } from '../LanguageContext';
 
@@ -33,14 +34,18 @@ export default function EKGalleryCard({ card }: EKGalleryCardProps) {
 
         {/* Top Section */}
         <div className="relative h-3/5 w-full border-b border-white/10 flex flex-col items-center justify-center bg-black/20">
-          <div 
-            className="absolute inset-0 bg-no-repeat"
-            style={{ 
-              backgroundImage: `url(${card.imageUrl})`,
-              backgroundSize: 'cover',
-              backgroundPosition: 'center'
-            }}
-          />
+          <div className="absolute inset-0 overflow-hidden">
+            <Image
+              src={card.imageUrl}
+              alt={cardName}
+              fill
+              sizes="(max-width: 768px) 120px, 200px"
+              style={{
+                objectFit: 'cover',
+                objectPosition: 'center'
+              }}
+            />
+          </div>
           
           {/* Dark overlay at top/bottom for readability */}
           <div className="absolute top-0 inset-x-0 h-20 bg-gradient-to-b from-black/90 via-black/40 to-transparent pointer-events-none" />

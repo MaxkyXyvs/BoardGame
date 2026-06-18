@@ -203,9 +203,8 @@ export default function HomeClient() {
             onClick={() => setSelectedGame('werewolf')}
             className="group relative flex flex-col items-center text-left bg-slate-900/60 border border-slate-800 hover:border-rose-500/50 rounded-3xl p-8 transition-all hover:shadow-[0_0_30px_rgba(244,63,94,0.15)] hover:-translate-y-1 overflow-hidden"
           >
-            <div className="absolute top-0 right-0 w-32 h-32 rounded-full pointer-events-none transition-all duration-300 group-hover:opacity-100 opacity-50" style={{ background: 'radial-gradient(circle, rgba(244,63,94,0.15) 0%, rgba(244,63,94,0) 70%)' }}></div>
             <div className="w-16 h-16 rounded-2xl bg-rose-950/50 border border-rose-500/30 flex items-center justify-center mb-6 shadow-inner overflow-hidden relative">
-              <Image src="/werewolf-icon.png" alt="Ultimate Werewolf" fill className="object-cover" />
+              <Image src="/werewolf-icon.png" alt="Ultimate Werewolf" fill sizes="64px" className="object-cover" />
             </div>
             <h2 className="text-xl font-bold text-white mb-2 w-full text-center">Ultimate Werewolf</h2>
             <p className="text-xs text-slate-400 text-center leading-relaxed">
@@ -217,14 +216,14 @@ export default function HomeClient() {
               </div>
             </div>
           </button>
-
+ 
           <button
             onClick={() => setSelectedGame('exploding_kittens')}
             className="group relative flex flex-col items-center text-left bg-slate-900/60 border border-slate-800 hover:border-amber-500/50 rounded-3xl p-8 transition-all hover:shadow-[0_0_30px_rgba(245,158,11,0.15)] hover:-translate-y-1 overflow-hidden"
           >
             <div className="absolute top-0 right-0 w-32 h-32 rounded-full pointer-events-none transition-all duration-300 group-hover:opacity-100 opacity-50" style={{ background: 'radial-gradient(circle, rgba(245,158,11,0.15) 0%, rgba(245,158,11,0) 70%)' }}></div>
             <div className="w-16 h-16 rounded-2xl bg-amber-950/50 border border-amber-500/30 flex items-center justify-center mb-6 shadow-inner overflow-hidden relative">
-              <Image src="/exploding-kittens-icon.png" alt="Exploding Kittens" fill className="object-cover" />
+              <Image src="/exploding-kittens-icon.png" alt="Exploding Kittens" fill sizes="64px" className="object-cover" />
             </div>
             <h2 className="text-xl font-bold text-white mb-2 w-full text-center">Exploding Kittens</h2>
             <p className="text-xs text-slate-400 text-center leading-relaxed">
@@ -236,14 +235,14 @@ export default function HomeClient() {
               </div>
             </div>
           </button>
-
+ 
           <button
             onClick={() => setSelectedGame('dalmuti')}
             className="group relative flex flex-col items-center text-left bg-slate-900/60 border border-slate-800 hover:border-amber-500/50 rounded-3xl p-8 transition-all hover:shadow-[0_0_30px_rgba(245,158,11,0.15)] hover:-translate-y-1 overflow-hidden"
           >
             <div className="absolute top-0 right-0 w-32 h-32 rounded-full pointer-events-none transition-all duration-300 group-hover:opacity-100 opacity-50" style={{ background: 'radial-gradient(circle, rgba(245,158,11,0.15) 0%, rgba(245,158,11,0) 70%)' }}></div>
             <div className="w-16 h-16 rounded-2xl bg-amber-950/50 border border-amber-500/30 flex items-center justify-center mb-6 shadow-inner overflow-hidden relative">
-              <Image src="/dalmuti-icon.png" alt="The Great Dalmuti" fill className="object-cover" />
+              <Image src="/dalmuti-icon.png" alt="The Great Dalmuti" fill sizes="64px" className="object-cover" />
             </div>
             <h2 className="text-xl font-bold text-white mb-2 w-full text-center">The Great Dalmuti</h2>
             <p className="text-xs text-slate-400 text-center leading-relaxed">
@@ -317,11 +316,11 @@ export default function HomeClient() {
               'border-amber-500/30 bg-amber-950/30 shadow-amber-500/30'
             }`}>
               {selectedGame === 'exploding_kittens' ? (
-                <Image src="/exploding-kittens-icon.png" alt="Exploding Kittens" fill className="object-cover" />
+                <Image src="/exploding-kittens-icon.png" alt="Exploding Kittens" fill sizes="48px" className="object-cover" />
               ) : selectedGame === 'werewolf' ? (
-                <Image src="/werewolf-icon.png" alt="Ultimate Werewolf" fill className="object-cover" />
+                <Image src="/werewolf-icon.png" alt="Ultimate Werewolf" fill sizes="48px" className="object-cover" />
               ) : selectedGame === 'dalmuti' ? (
-                <Image src="/dalmuti-icon.png" alt="The Great Dalmuti" fill className="object-cover" />
+                <Image src="/dalmuti-icon.png" alt="The Great Dalmuti" fill sizes="48px" className="object-cover" />
               ) : (
                 <span className="text-2xl">🃏</span>
               )}

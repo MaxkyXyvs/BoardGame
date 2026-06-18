@@ -448,7 +448,7 @@ export default function EKGameClient({ roomId }: { roomId: string }) {
                   return (
                     <div className="absolute inset-0 flex flex-col p-1 bg-rose-950/30">
                       <span className="font-extrabold px-0.5 rounded uppercase tracking-wider bg-rose-950/60 text-rose-300/60 border border-rose-900/30 self-start mb-0.5 leading-none" style={{ fontSize: '5px' }}>{topCard.type.replace(/_/g,' ')}</span>
-                      <div className="w-full flex-1 rounded-lg overflow-hidden border border-rose-900/30 relative"><Image src={imgMap[topCard.type]||'/exploding-kittens-icon.png'} alt={topCard.name} fill className="object-cover" /></div>
+                      <div className="w-full flex-1 rounded-lg overflow-hidden border border-rose-900/30 relative"><Image src={imgMap[topCard.type]||'/exploding-kittens-icon.png'} alt={topCard.name} fill sizes="(max-width: 768px) 80px, 120px" className="object-cover" /></div>
                       <div className="w-full text-center font-bold text-rose-200/60 mt-0.5" style={{ fontSize: '6px' }}>{topCard.name}</div>
                     </div>
                   );
@@ -597,7 +597,7 @@ export default function EKGameClient({ roomId }: { roomId: string }) {
                         <span className="text-[10px] text-pink-400 font-bold font-mono">ใบที่ {idx + 1}</span>
                         <div className="w-20 h-28 bg-rose-950/30 border border-rose-900/30 rounded-lg flex flex-col p-1 overflow-hidden relative">
                           <span className="text-[5px] font-extrabold px-0.5 rounded uppercase bg-rose-950/60 text-rose-300/60 border border-rose-900/30 self-start mb-0.5 leading-none">{card.type.replace(/_/g,' ')}</span>
-                          <div className="w-full flex-1 rounded overflow-hidden border border-rose-900/20 relative"><Image src={imgMap[card.type]||'/exploding-kittens-icon.png'} alt={card.name} fill className="object-cover" /></div>
+                          <div className="w-full flex-1 rounded overflow-hidden border border-rose-900/20 relative"><Image src={imgMap[card.type]||'/exploding-kittens-icon.png'} alt={card.name} fill sizes="(max-width: 768px) 80px, 120px" className="object-cover" /></div>
                           <div className="w-full text-center font-bold text-[8px] text-rose-200/60 mt-1 leading-tight">{card.name}</div>
                         </div>
                       </div>
