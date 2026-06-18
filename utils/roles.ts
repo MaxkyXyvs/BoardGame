@@ -12,7 +12,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'ตื่นพร้อมฝูง โหวตฆ่า 1 คน/คืน',
     descriptionLa: 'ຕື່ນພ້ອມຝູງ ໂຫວດຂ້າ 1 ຄົນ/ຄືນ',
     targetType: 'single',
-    imageUrl: '/roles/werewolf.png',
+    imageUrl: '/roles/werewolf.webp',
   },
   {
     id: 'alpha_wolf',
@@ -24,7 +24,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'เสียงชี้ขาดในการล่า + กัดเปลี่ยนชาวบ้านเป็นหมาป่าได้ 1 ครั้ง/เกม',
     descriptionLa: 'ສຽງຊີ້ຂາດໃນການລ່າ + ກັດປ່ຽນຊາວບ້ານເປັນໝາປ່າໄດ້ 1 ຄັ້ງ/ເກມ',
     targetType: 'single',
-      imageUrl: '/roles/alpha_wolf.png',
+      imageUrl: '/roles/alpha_wolf.webp',
   },
   {
     id: 'sorcerer',
@@ -36,7 +36,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'ตื่นแยก ส่องหา Seer หรือหมาป่าได้ 1 คน/คืน',
     descriptionLa: 'ຕື່ນແຍກ ສ່ອງຫາ Seer ຫຼືໝາປ່າໄດ້ 1 ຄົນ/ຄືນ',
     targetType: 'single',
-      imageUrl: '/roles/sorcerer.png',
+      imageUrl: '/roles/sorcerer.webp',
   },
   {
     id: 'wolf_cub',
@@ -48,7 +48,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'ตื่นพร้อมหมาป่า หากตนเองตาย คืนถัดไปหมาป่าจะฆ่าได้ 2 ศพ',
     descriptionLa: 'ຕື່ນພ້ອມໝາປ່າ ຫາກຕົນເອງຕາຍ ຄືນຖັດໄປໝາປ່າຈະຂ້າໄດ້ 2 ສົບ',
     targetType: 'single',
-      imageUrl: '/roles/wolf_cub.png',
+      imageUrl: '/roles/wolf_cub.webp',
   },
   {
     id: 'mystic_wolf',
@@ -60,7 +60,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'ส่องบทบาทเจาะจงของคนอื่นได้ 1 คน/คืน',
     descriptionLa: 'ສ່ອງບົດບາດເຈາະຈົງຂອງຄົນອື່ນໄດ້ 1 ຄົນ/ຄືນ',
     targetType: 'single',
-      imageUrl: '/roles/mystic_wolf.png',
+      imageUrl: '/roles/mystic_wolf.webp',
   },
   {
     id: 'dire_wolf',
@@ -73,7 +73,7 @@ export const ROLES: Role[] = [
     descriptionLa: 'ຄືນທຳອິດເລືອກຄູ່ຫູ 1 ຄົນ ຫາກຄູ່ຫູຕາຍ ຕົວເອງຈະຕາຍຕາມ',
     targetType: 'single',
     onlyFirstNight: true,
-      imageUrl: '/roles/dire_wolf.png',
+      imageUrl: '/roles/dire_wolf.webp',
   },
   {
     id: 'fruit_wolf',
@@ -85,7 +85,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'ตื่นพร้อมหมาป่า แต่ถ้า Seer ส่อง จะเห็นเป็น "ชาวบ้าน"',
     descriptionLa: 'ຕື່ນພ້ອມໝາປ່າ ແຕ່ຖ້າ Seer ສ່ອງ ຈະເຫັນເປັນ "ຊາວບ້ານ"',
     targetType: 'single',
-      imageUrl: '/roles/fruit_wolf.png',
+      imageUrl: '/roles/fruit_wolf.webp',
   },
   {
     id: 'big_bad_wolf',
@@ -97,7 +97,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'ตื่นพร้อมหมาป่า และถ้าหมาป่าตัวอื่นตายหมด จะตื่นมาฆ่าเพิ่มได้อีก 1 ศพ/คืน',
     descriptionLa: 'ຕື່ນພ້ອມໝາປ່າ ແລະຖ້າໝາປ່າຕົວອື່ນຕາຍໝົດ ຈະຕື່ນມາຂ້າເພີ່ມໄດ້ອີກ 1 ສົບ/ຄືນ',
     targetType: 'single',
-      imageUrl: '/roles/big_bad_wolf.png',
+      imageUrl: '/roles/big_bad_wolf.webp',
   },
   {
     id: 'dream_wolf',
@@ -109,7 +109,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'ไม่รู้จักหมาป่าตัวอื่นจนกว่าจะมีหมาป่าตายไป 1 ตัว Seer ส่องเห็นเป็นหมาป่า',
     descriptionLa: 'ບໍ່ຮູ້ຈັກໝາປ່າຕົວອື່ນຈົນກວ່າຈະມີໝາປ່າຕາຍໄປ 1 ຕົວ Seer ສ່ອງເຫັນເປັນໝາປ່າ',
     targetType: 'none',
-      imageUrl: '/roles/dream_wolf.png',
+      imageUrl: '/roles/dream_wolf.webp',
   },
   {
     id: 'scavenger_wolf',
@@ -121,7 +121,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'ส่องรู้บทบาทของทุกคนที่ตายในคืนนั้น',
     descriptionLa: 'ສ່ອງຮູ້ບົດບາດຂອງທຸກຄົນທີ່ຕາຍໃນຄືນນັ້ນ',
     targetType: 'none',
-      imageUrl: '/roles/scavenger_wolf.png',
+      imageUrl: '/roles/scavenger_wolf.webp',
   },
   {
     id: 'wolf_man',
@@ -133,7 +133,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'ตื่นพร้อมหมาป่า แต่ถ้า Seer ส่องจะขึ้นสถานะเป็น "ชาวบ้าน" เสมอ',
     descriptionLa: 'ຕື່ນພ້ອມໝາປ່າ ແຕ່ຖ້າ Seer ສ່ອງຈະຂຶ້ນສະຖານະເປັນ "ຊາວບ້ານ" ສະເໝີ',
     targetType: 'single',
-      imageUrl: '/roles/wolf_man.png',
+      imageUrl: '/roles/wolf_man.webp',
   },
   {
     id: 'vampire_wolf',
@@ -145,7 +145,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'ในคืนที่ทีมหมาป่าไม่เลือกฆ่าใครเลย สามารถดูดพลังหมาป่าด้วยกันเพื่อขโมยพลังได้',
     descriptionLa: 'ໃນຄືນທີ່ທີມໝາປ່າບໍ່ເລືອກຂ້າໃຜເລີຍ ສາມາດດູດພະລັງໝາປ່າດ້ວຍກັນເພື່ອຂະໂມຍພະລັງໄດ້',
     targetType: 'single',
-      imageUrl: '/roles/vampire_wolf.png',
+      imageUrl: '/roles/vampire_wolf.webp',
   },
   {
     id: 'cursed_wolf',
@@ -157,7 +157,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'เริ่มเกมเป็นชาวบ้าน แต่ถ้าโดนหมาป่ากัด จะกลายเป็นหมาป่าทันที',
     descriptionLa: 'ເລີ່ມເກມເປັນຊາວບ້ານ ແຕ່ຖ້າໂດນໝາປ່າກັດ ຈະກາຍເປັນໝາປ່າທັນທີ',
     targetType: 'none',
-      imageUrl: '/roles/cursed_wolf.png',
+      imageUrl: '/roles/cursed_wolf.webp',
   },
   {
     id: 'ghost_wolf',
@@ -169,7 +169,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'หากตายแล้ว ยังคงตื่นขึ้นมาช่วยหมาป่าโหวตฆ่าคนได้ในเวลากลางคืน',
     descriptionLa: 'ຫາກຕາຍແລ້ວ ຍັງຄົງຕື່ນຂຶ້ນມາຊ່ວຍໝາປ່າໂຫວດຂ້າຄົນໄດ້ໃນເວລາກາງຄືນ',
     targetType: 'single',
-      imageUrl: '/roles/ghost_wolf.png',
+      imageUrl: '/roles/ghost_wolf.webp',
   },
   {
     id: 'chameleon_wolf',
@@ -181,7 +181,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'สามารถเลือกก๊อปปี้พลังของชาวบ้านที่ตายแล้วมาใช้ได้ 1 ครั้ง/เกม',
     descriptionLa: 'ສາມາດເລືອກກັອບປີ້ພະລັງຂອງຊາວບ້ານທີ່ຕາຍແລ້ວມາໃຊ້ໄດ້ 1 ຄັ້ງ/ເກມ',
     targetType: 'single',
-      imageUrl: '/roles/chameleon_wolf.png',
+      imageUrl: '/roles/chameleon_wolf.webp',
   },
 
   // --- VILLAGER TEAM ---
@@ -195,7 +195,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'ไม่มีความสามารถพิเศษ โหวตแขวนคอตอนกลางวันอย่างเดียว',
     descriptionLa: 'ບໍ່ມີຄວາມສາມາດພິເສດ ໂຫວດແຂວນຄໍຕອນກາງເວັນຢ່າງດຽວ',
     targetType: 'none',
-    imageUrl: '/roles/villager.png',
+    imageUrl: '/roles/villager.webp',
   },
   {
     id: 'seer',
@@ -207,7 +207,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'เลือกส่องดูผู้เล่น 1 คน/คืน เพื่อตรวจว่าเป็น "คน" หรือ "หมาป่า"',
     descriptionLa: 'ເລືອກສ່ອງເບິ່ງຜູ້ຫຼິ້ນ 1 ຄົນ/ຄືນ ເພື່ອກວດວ່າເປັນ "ຄົນ" ຫຼື "ໝາປ່າ"',
     targetType: 'single',
-    imageUrl: '/roles/seer.png',
+    imageUrl: '/roles/seer.webp',
   },
   {
     id: 'bodyguard',
@@ -219,7 +219,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'เลือกปกป้องผู้เล่น 1 คน/คืน ห้ามเลือกคนเดิมซ้ำสองคืนติดต่อกัน',
     descriptionLa: 'ເລືອກປົກປ້ອງຜູ້ຫຼິ້ນ 1 ຄົນ/ຄືນ ຫ້າມເລືອກຄົນເດີມຊ້ຳສອງຄືນຕິດຕໍ່ກັນ',
     targetType: 'single',
-      imageUrl: '/roles/bodyguard.png',
+      imageUrl: '/roles/bodyguard.webp',
   },
   {
     id: 'witch',
@@ -231,7 +231,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'มียาชุบ 1 ขวด และยาพิษ 1 ขวด ใช้ได้แค่อย่างละ 1 ครั้ง/เกม',
     descriptionLa: 'ມียາຊຸບ 1 ຂວດ ແລະຢາພິດ 1 ຂວດ ໃຊ້ໄດ້ແຕ່ຢ່າງລະ 1 ຄັ້ງ/ເກມ',
     targetType: 'single',
-    imageUrl: '/roles/witch.png',
+    imageUrl: '/roles/witch.webp',
   },
   {
     id: 'hunter',
@@ -243,7 +243,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'หากตนเองตาย สามารถชี้เป้ายิงคนอื่นให้ตายตามได้ 1 คน',
     descriptionLa: 'ຫາກຕົນເອງຕາຍ ສາມາດຊີ້ເປົ້າຍິງຄົນອື່ນໃຫ້ຕາຍຕາມໄດ້ 1 ຄົນ',
     targetType: 'none',
-      imageUrl: '/roles/hunter.png',
+      imageUrl: '/roles/hunter.webp',
   },
   {
     id: 'cupid',
@@ -256,7 +256,7 @@ export const ROLES: Role[] = [
     descriptionLa: 'ຄືນທຳອິດເລືອກເຊື່ອມໂຍງຜູ້ຫຼິ້ນ 2 ຄົນເປັນຄູ່ຮັກ ຫາກຄົນໜຶ່ງຕາຍອີກຄົນຈະຕາຍຕາມ',
     targetType: 'double',
     onlyFirstNight: true,
-      imageUrl: '/roles/cupid.png',
+      imageUrl: '/roles/cupid.webp',
   },
   {
     id: 'lycanthrope',
@@ -268,7 +268,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'เป็นชาวบ้าน แต่ถ้า Seer ส่องจะเห็นว่าเป็น "หมาป่า"',
     descriptionLa: 'ເປັນຊາວບ້ານ ແຕ່ຖ້າ Seer ສ່ອງຈະເຫັນວ່າເປັນ "ໝາປ່າ"',
     targetType: 'none',
-      imageUrl: '/roles/lycanthrope.png',
+      imageUrl: '/roles/lycanthrope.webp',
   },
   {
     id: 'spellcaster',
@@ -280,7 +280,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'ชี้เป้า 1 คน/คืน คนนั้นจะห้ามพิมพ์หรืองดพูดตลอดช่วงกลางวันถัดไป',
     descriptionLa: 'ຊີ້ເປົ້າ 1 ຄົນ/ຄືນ ຄົນນັ້ນຈະຫ້າມພິມຫຼືງົດເວົ້າຕະຫຼອດຊ່ວງກາງເວັນຖັດໄປ',
     targetType: 'single',
-      imageUrl: '/roles/spellcaster.png',
+      imageUrl: '/roles/spellcaster.webp',
   },
   {
     id: 'little_girl',
@@ -292,7 +292,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'แอบมองตอนหมาป่าตื่นได้ แต่มีโอกาส 25% ที่จะโดนหมาป่าจับได้และโดนฆ่าแทน',
     descriptionLa: 'ແອບເບິ່ງຕອນໝາປ່າຕື່ນໄດ້ ແຕ່ມີໂອກາດ 25% ທີ່ຈະໂດນໝາປ່າຈັບໄດ້ແລະໂດນຂ້າແທນ',
     targetType: 'none',
-      imageUrl: '/roles/little_girl.png',
+      imageUrl: '/roles/little_girl.webp',
   },
   {
     id: 'prince',
@@ -304,7 +304,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'หากโดนโหวตแขวนคอ จะเฉลยบทบาทและไม่ตายจากการโหวตครั้งนั้น',
     descriptionLa: 'ຫາກໂດນໂຫວດແຂວນຄໍ ຈະສະເລີຍບົດບາດແລະບໍ່ຕາຍຈາກການໂຫວດຄັ້ງນັ້ນ',
     targetType: 'none',
-      imageUrl: '/roles/prince.png',
+      imageUrl: '/roles/prince.webp',
   },
   {
     id: 'pied_piper',
@@ -316,7 +316,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'สะกดจิตผู้เล่น 2 คน/คืน ถ้าผู้เล่นทุกคนที่รอดโดนสะกดจิตหมด จะชนะคนเดียว',
     descriptionLa: 'ສະກົດຈິດຜູ້ຫຼິ້ນ 2 ຄົນ/ຄືນ ຖ້າຜູ້ຫຼິ້ນທຸກຄົນທີ່ລອດໂດນສະກົດຈິດໝົດ ຈະຊະນະຄົນດຽວ',
     targetType: 'double',
-      imageUrl: '/roles/pied_piper.png',
+      imageUrl: '/roles/pied_piper.webp',
   },
   {
     id: 'priest',
@@ -328,7 +328,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'เลือกสาดน้ำมนต์ใส่ 1 คน/เกม ถ้าคนนั้นเป็นหมาป่าจะตายทันที ถ้าไม่ใช่จะรอด',
     descriptionLa: 'ເລືອກສາດນ້ຳມົນໃສ່ 1 ຄົນ/ເກມ ຖ້າຄົນນັ້ນເປັນໝາປ່າຈະຕາຍທັນທີ ຖ້າບໍ່ແມ່ນຈະລອດ',
     targetType: 'single',
-      imageUrl: '/roles/priest.png',
+      imageUrl: '/roles/priest.webp',
   },
   {
     id: 'mayor',
@@ -340,7 +340,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'โหวตกลางวัน คะแนนโหวตนับเป็น 2 คะแนนเสมอ',
     descriptionLa: 'ໂຫວດກາງເວັນ ຄະແນນໂຫວດນັບເປັນ 2 ຄະແນນສະເໝີ',
     targetType: 'none',
-      imageUrl: '/roles/mayor.png',
+      imageUrl: '/roles/mayor.webp',
   },
   {
     id: 'idiot',
@@ -352,7 +352,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'หากโดนโหวตแขวนคอ จะเปิดเผยบทบาทและไม่ตาย แต่หลังจากนั้นจะไม่มีสิทธิ์โหวต',
     descriptionLa: 'ຫາກໂດນໂຫວດແຂວນຄໍ ຈະເປີດເຜີຍບົດບາດແລະບໍ່ຕາຍ ແຕ່ຫຼັງຈາກນັ້ນຈະບໍ່ມີສິດໂຫວດ',
     targetType: 'none',
-      imageUrl: '/roles/idiot.png',
+      imageUrl: '/roles/idiot.webp',
   },
   {
     id: 'old_man',
@@ -364,7 +364,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'จะมีชีวิตอยู่ตามจำนวนคืนที่ระบบสุ่มกำหนด แล้วจะแก่ตายเองตามธรรมชาติ',
     descriptionLa: 'ຈະມີຊີວິດຢູ່ຕາມຈຳນວນຄືນທີ່ລະບົບສຸ່ມກຳນົດ ແລ້ວຈະແກ່ຕາຍເອງຕາມທຳມະຊາດ',
     targetType: 'none',
-      imageUrl: '/roles/old_man.png',
+      imageUrl: '/roles/old_man.webp',
   },
   {
     id: 'tough_guy',
@@ -376,7 +376,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'ถ้าโดนหมาป่ากัด จะไม่ตายในคืนนั้น แต่จะไปตายในช่วงเย็นของวันถัดไป',
     descriptionLa: 'ຖ້າໂດນໝາປ່າກັດ ຈະບໍ່ຕາຍໃນຄືນນັ້ນ ແຕ່ຈະໄປຕາຍໃນຊ່ວງແລງຂອງວັນຖັດໄປ',
     targetType: 'none',
-      imageUrl: '/roles/tough_guy.png',
+      imageUrl: '/roles/tough_guy.webp',
   },
   {
     id: 'appalachian',
@@ -388,7 +388,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'ล็อคประตูบ้านตัวเอง ป้องกันการโจมตีจากหมาป่าและฆาตกรได้พร้อมกัน 1 คืน/เกม',
     descriptionLa: 'ລັອກປະຕູເຮືອນຕົນເອງ ປ້ອງກັນການໂຈມຕີຈາກໝາປ່າແລະຄາດຕະກອນໄດ້ພ້ອມກັນ 1 ຄືນ/ເກມ',
     targetType: 'none',
-      imageUrl: '/roles/appalachian.png',
+      imageUrl: '/roles/appalachian.webp',
   },
   {
     id: 'leprechaun',
@@ -400,7 +400,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'เลือกเบี่ยงเบนเป้าหมายการโจมตีจากผู้เล่นหนึ่งไปยังอีกคนได้ 1 ครั้ง/คืน',
     descriptionLa: 'ເລືອກບ່ຽງເບນເປົ້າໝາຍການໂຈມຕີຈາກຜູ້ຫຼິ້ນໜຶ່ງໄປຍັງອີກຄົນໄດ້ 1 ຄັ້ງ/ຄືນ',
     targetType: 'double',
-      imageUrl: '/roles/leprechaun.png',
+      imageUrl: '/roles/leprechaun.webp',
   },
   {
     id: 'martyr',
@@ -412,7 +412,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'สามารถเลือกยอมรับความตายแทนใครก็ได้ที่กำลังจะตายในวันนั้น',
     descriptionLa: 'ສາມາດເລືອກຍອມຮັບຄວາມຕາຍແທນໃຜກໍໄດ້ທີ່ກຳລັງຈະຕາຍໃນວັນນັ້ນ',
     targetType: 'none',
-      imageUrl: '/roles/martyr.png',
+      imageUrl: '/roles/martyr.webp',
   },
   {
     id: 'seer_apprentice',
@@ -424,7 +424,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'เริ่มเกมไม่มีพลัง หากหมอดูตัวจริงตาย ตนจะสืบทอดเป็นหมอดูแทนทันที',
     descriptionLa: 'ເລີ່ມເກມບໍ່ມີພະລັງ ຫາກໝໍດູຕົວຈິງຕາຍ ຕົນຈະສືບທອດເປັນໝໍດູແທນທັນທີ',
     targetType: 'none',
-      imageUrl: '/roles/seer_apprentice.png',
+      imageUrl: '/roles/seer_apprentice.webp',
   },
   {
     id: 'mason',
@@ -437,7 +437,7 @@ export const ROLES: Role[] = [
     descriptionLa: 'ໃນຄືນທຳອິດ ຈະໄດ້ຮູ້ຕົວວ່າຜູ້ຫຼິ້ນຄົນອື່ນຄົນໃດທີ່ເປັນຊ່າງດິນຈີ່ນຳກັນແດ່',
     targetType: 'none',
     onlyFirstNight: true,
-      imageUrl: '/roles/mason.png',
+      imageUrl: '/roles/mason.webp',
   },
   {
     id: 'gravedigger',
@@ -449,7 +449,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'ในช่วงคืนถัดมา จะได้ทราบตัวตนที่แท้จริงของผู้เล่นที่ถูกโหวตแขวนคอเมื่อกลางวัน',
     descriptionLa: 'ໃນຊ່ວງຄືນຖັດມາ ຈະໄດ້ຊາບບົດບາດທີ່ແທ້ຈິງຂອງຜູ້ຫຼິ້ນທີ່ຖືກໂຫວດແຂວນຄໍເມື່ອກາງເວັນ',
     targetType: 'none',
-      imageUrl: '/roles/gravedigger.png',
+      imageUrl: '/roles/gravedigger.webp',
   },
   {
     id: 'insomniac',
@@ -461,7 +461,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'ในตอนท้ายของทุกคืน จะได้ส่องเช็คดูว่าบทบาทของตัวเองยังเป็นเหมือนเดิมหรือไม่',
     descriptionLa: 'ໃນຕອນທ້າຍຂອງທຸກຄືນ ຈະໄດ້ສ່ອງເຊັກເບິ່ງວ່າບົດບາດຂອງຕົນເອງຍັງເປັນເໝືອນເດີມຫຼືບໍ່',
     targetType: 'none',
-      imageUrl: '/roles/insomniac.png',
+      imageUrl: '/roles/insomniac.webp',
   },
   {
     id: 'drunk',
@@ -473,7 +473,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'คืนที่ 1-2 จะไม่รู้ตัวตน คิดว่าเป็นชาวบ้านธรรมดา คืนที่ 3 เฉลยบทบาทจริง',
     descriptionLa: 'ຄືນທີ 1-2 ຈະບໍ່ຮູ້ຕົວຕົນ ຄິດວ່າເປັນຊາວບ້ານທຳມະດາ ຄືນທີ 3 ສະເລີຍບົດບາດຈິງ',
     targetType: 'none',
-      imageUrl: '/roles/drunk.png',
+      imageUrl: '/roles/drunk.webp',
   },
   {
     id: 'beholder',
@@ -486,7 +486,7 @@ export const ROLES: Role[] = [
     descriptionLa: 'ໃນຄືນທຳອິດ ຈະໄດ້ຮັບການສ່ອງເບິ່ງແລະຊາບວ່າໃຜໃນຫ້ອງຄືໝໍດູ (Seer) ຕົວຈິງ',
     targetType: 'none',
     onlyFirstNight: true,
-      imageUrl: '/roles/beholder.png',
+      imageUrl: '/roles/beholder.webp',
   },
   {
     id: 'purgator',
@@ -498,7 +498,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'ริบพลังพิเศษหรือยากลางคืนของเป้าหมาย 1 คนมาทำลายทิ้งได้ 1 ครั้ง/เกม',
     descriptionLa: 'ຍຶດພະລັງພິເສດຫຼືຢາກາງຄືນຂອງເປົ້າໝາຍ 1 ຄົນມາທຳລາຍຖິ້ມໄດ້ 1 ຄັ້ງ/ເກມ',
     targetType: 'single',
-      imageUrl: '/roles/purgator.png',
+      imageUrl: '/roles/purgator.webp',
   },
   {
     id: 'oracle',
@@ -510,7 +510,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'จะได้รับแจ้งจำนวนหมาป่าที่ยังเหลือรอดชีวิตอยู่ทุกครั้งหลังจบเวลากลางวัน',
     descriptionLa: 'ຈະໄດ້ຮັບແຈ້ງຈຳນວນໝາປ່າທີ່ຍັງເຫຼືອລອດຊີວິດຢູ່ທຸກຄັ້ງຫຼັງຈົບເວລາກາງເວັນ',
     targetType: 'none',
-      imageUrl: '/roles/oracle.png',
+      imageUrl: '/roles/oracle.webp',
   },
   {
     id: 'ghost',
@@ -522,7 +522,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'เป็นผู้เล่นชาวบ้านคนแรกที่ตาย สามารถทิ้งอักษรใบ้ 1 ตัวไว้บนบอร์ดตอนเช้าได้',
     descriptionLa: 'ເປັນຜູ້ຫຼິ້ນຊາວບ້ານຄົນທຳອິດທີ່ຕາຍ ສາມາດຖິ້ມອັກສອນໃບ້ 1 ຕົວໄວ້ເທິງກະດານຕອນເຊົ້າໄດ້',
     targetType: 'none',
-      imageUrl: '/roles/ghost.png',
+      imageUrl: '/roles/ghost.webp',
   },
   {
     id: 'pacifist',
@@ -534,7 +534,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'สามารถเลือกใช้อภิสิทธิ์หยุดการแขวนคอของผู้เล่นในวันนั้นได้ 1 ครั้ง/เกม',
     descriptionLa: 'ສາມາດເລືອກໃຊ້ອະພິສິດຢຸດການແຂວນຄໍຂອງຜູ້ຫຼິ້ນໃນວັນນັ້ນໄດ້ 1 ຄັ້ງ/ເກມ',
     targetType: 'none',
-      imageUrl: '/roles/pacifist.png',
+      imageUrl: '/roles/pacifist.webp',
   },
   {
     id: 'village_idiot',
@@ -546,7 +546,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'ป่วนระบบโหวตทำให้ทุกคนสลับหน้าจอกลางวันไปโหวตมั่วซั่วได้ 1 วันเต็ม',
     descriptionLa: 'ປ່ວນລະບົບໂຫວດເຮັດໃຫ້ທຸກຄົນສະຫຼັບໜ້າຈອກາງເວັນໄປໂຫວດມົ້ວຊົ່ວໄດ້ 1 ວັນເຕັມ',
     targetType: 'none',
-      imageUrl: '/roles/village_idiot.png',
+      imageUrl: '/roles/village_idiot.webp',
   },
   {
     id: 'troublemaker',
@@ -558,7 +558,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'สลับบทบาทของคนอื่น 2 คนในห้องโดยที่ทั้งสองคนไม่รู้ตัว 1 ครั้ง/เกม',
     descriptionLa: 'ສະຫຼັບບົດບາດຂອງຄົນອື່ນ 2 ຄົນໃນຫ້ອງໂດຍທີ່ທັງສອງຄົນບໍ່ຮູ້ຕົວ 1 ຄັ້ງ/ເກມ',
     targetType: 'double',
-      imageUrl: '/roles/troublemaker.png',
+      imageUrl: '/roles/troublemaker.webp',
   },
   {
     id: 'amnesiac',
@@ -570,7 +570,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'ระบบจะสุ่มดึงพลังบทบาทอื่นๆ มาให้คุณกดใช้ในตอนกลางคืน คืนละ 1 อย่าง',
     descriptionLa: 'ລະບົບຈະສຸ່ມດຶງພະລັງບົດບາດອື່ນໆ ມາໃຫ້ທ່ານກົດໃຊ້ໃນຕອນກາງຄືນ ຄືນລະ 1 ຢ່າງ',
     targetType: 'single',
-      imageUrl: '/roles/amnesiac.png',
+      imageUrl: '/roles/amnesiac.webp',
   },
   {
     id: 'beast_hunter',
@@ -582,7 +582,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'วางกับดักป้องกันเพื่อน หากคืนนั้นหมาป่าเข้ามาทำร้ายเป้าหมาย หมาป่าจะตายเอง',
     descriptionLa: 'ວາງກັບດັກປ້ອງກັນໝູ່ ຫາກຄືນນັ້ນໝາປ່າເຂົ້າມາທຳຮ້າຍເປົ້າໝາຍ ໝາປ່າຈະຕາຍເອງ',
     targetType: 'single',
-      imageUrl: '/roles/beast_hunter.png',
+      imageUrl: '/roles/beast_hunter.webp',
   },
   {
     id: 'body_snatcher',
@@ -594,7 +594,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'ขโมยบทบาทและพลังของผู้เล่นที่เพิ่งตายมาใช้แทน 1 ครั้ง/เกม',
     descriptionLa: 'ຂະໂມຍບົດບາດແລະພະລັງຂອງຜູ້ຫຼິ້ນທີ່ຫາກໍຕາຍມາໃຊ້ແທນ 1 ຄັ້ງ/ເກມ',
     targetType: 'single',
-      imageUrl: '/roles/body_snatcher.png',
+      imageUrl: '/roles/body_snatcher.webp',
   },
   {
     id: 'detective',
@@ -606,7 +606,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'เลือกเป้าหมาย 2 คนเพื่อสแกนว่า "อยู่ทีมเดียวกัน" หรือ "อยู่คนละทีม"',
     descriptionLa: 'ເລືອກເປົ້າໝາຍ 2 ຄົນເພື່ອສະແກນວ່າ "ຢູ່ທີມດຽວກັນ" ຫຼື "ຢູ່ຄົນລະທີມ"',
     targetType: 'double',
-      imageUrl: '/roles/detective.png',
+      imageUrl: '/roles/detective.webp',
   },
   {
     id: 'diseased',
@@ -618,7 +618,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'หากโดนหมาป่ากัดจนตาย คืนถัดไปหมาป่าจะติดเชื้อและตื่นมาฆ่าใครไม่ได้เลย 1 คืน',
     descriptionLa: 'ຫາກໂດນໝາປ່າກັດຈົນຕາຍ ຄືນຖັດໄປໝາປ່າຈະຕິດເຊື້ອແລະຕື່ນມາຂ້າໃຜບໍ່ໄດ້ເລີຍ 1 ຄືນ',
     targetType: 'none',
-      imageUrl: '/roles/diseased.png',
+      imageUrl: '/roles/diseased.webp',
   },
   {
     id: 'gunsmith',
@@ -630,7 +630,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'มอบกระสุนเงินให้ผู้เล่นอื่น 1 ลูก ผู้รับจะเลือกยิงใครก็ได้ในตอนกลางวัน',
     descriptionLa: 'ມອບກະສຸນເງິນໃຫ້ຜູ້ຫຼິ້ນອື່ນ 1 ລູກ ຜູ້ຮັບຈະເລືອກຍິງໃຜກໍໄດ້ໃນຕອນກາງເວັນ',
     targetType: 'single',
-      imageUrl: '/roles/gunsmith.png',
+      imageUrl: '/roles/gunsmith.webp',
   },
   {
     id: 'investigator',
@@ -642,7 +642,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'สแกน 1 คน ระบบจะแสดงชื่อ 3 บทบาท (1 ในนั้นคือบทจริงของเขา)',
     descriptionLa: 'ສະແກນ 1 ຄົນ ລະບົບຈະສະແດງຊື່ 3 ບົດບາດ (1 ໃນນັ້ນຄືບົດຈິງຂອງເຂົາ)',
     targetType: 'single',
-      imageUrl: '/roles/investigator.png',
+      imageUrl: '/roles/investigator.webp',
   },
   {
     id: 'knight',
@@ -654,7 +654,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'หากโดนหมาป่าโหวตฆ่า อัศวินจะตาย แต่หมาป่าตัวที่ลงมือจะตายตกตามกันไปด้วย',
     descriptionLa: 'ຫາກໂດນໝາປ່າໂຫວດຂ້າ ອັດສະວິນຈະຕາຍ ແຕ່ໝາປ່າຕົວທີ່ລົງມືຈະຕາຍຕົກຕາມກັນໄປດ້ວຍ',
     targetType: 'none',
-      imageUrl: '/roles/knight.png',
+      imageUrl: '/roles/knight.webp',
   },
   {
     id: 'mentalist',
@@ -666,7 +666,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'สแกนผู้เล่น 2 คน เพื่อดูว่าในกลุ่มนั้นมีหมาป่าอยู่กี่ตัว (0 / 1 / 2 ตัว)',
     descriptionLa: 'ສະແກນຜູ້ຫຼິ້ນ 2 ຄົນ ເພື່ອເບິ່ງວ່າໃນກຸ່ມນັ້ນມີໝາປ່າຢູ່ຈັກຕົວ (0 / 1 / 2 ຕົວ)',
     targetType: 'double',
-      imageUrl: '/roles/mentalist.png',
+      imageUrl: '/roles/mentalist.webp',
   },
   {
     id: 'noble',
@@ -678,7 +678,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'หากผลโหวตแขวนคอกลางวันเสมอกัน สิทธิ์การตัดสินใจขั้นเด็ดขาดจะตกเป็นของขุนนาง',
     descriptionLa: 'ຫາກຜົນໂຫວດແຂວນຄອກາງເວັນສະເໝີກັນ ສິດການຕັດສິນໃຈຂັ້ນເດັດຂາດຈະຕົກເປັນຂອງຂຸນນາງ',
     targetType: 'none',
-      imageUrl: '/roles/noble.png',
+      imageUrl: '/roles/noble.webp',
   },
   {
     id: 'recluse',
@@ -690,7 +690,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'ชาวบ้านสันโดษ แต่ถ้า Sorcerer สแกน จะขึ้นผลลัพธ์เป็น Seer (หมอดู)',
     descriptionLa: 'ຊາວບ້ານສັນໂດດ ແຕ່ຖ້າ Sorcerer ສະແກນ ຈະຂຶ້ນຜົນລັບເປັນ Seer (ໝໍດູ)',
     targetType: 'none',
-      imageUrl: '/roles/recluse.png',
+      imageUrl: '/roles/recluse.webp',
   },
   {
     id: 'scapegoat',
@@ -702,7 +702,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'หากผลโหวตกลางวันเสมอกัน และไม่มีใครตัดสินได้ แพะรับบาปจะโดนประหารแทนทันที',
     descriptionLa: 'ຫາກຜົນໂຫວດກາງເວັນສະເໝີກັນ ແລະບໍ່ມີໃຜຕັດສິນໄດ້ ແພະຮັບບາບຈະໂດນປະຫານແທນທັນທີ',
     targetType: 'none',
-      imageUrl: '/roles/scapegoat.png',
+      imageUrl: '/roles/scapegoat.webp',
   },
   {
     id: 'time_lord',
@@ -714,7 +714,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'สามารถสั่งลดหรือยืดเวลาการคุยกลางวันออกไปได้ 1 ครั้ง/เกม',
     descriptionLa: 'ສາມາດສັ່ງຫຼຸດຫຼືຍືດເວລາການລົມກາງເວັນອອກໄປໄດ້ 1 ຄັ້ງ/ເກມ',
     targetType: 'none',
-      imageUrl: '/roles/time_lord.png',
+      imageUrl: '/roles/time_lord.webp',
   },
   {
     id: 'village_baker',
@@ -726,7 +726,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'ตราบใดที่คนอบขนมยังรอดชีวิต ในทุกๆ เช้าชาวบ้านทุกคนจะได้ข่าวสารพิเศษ',
     descriptionLa: 'ຕາບໃດທີ່ຄົນອົບເຂົ້າໜົມຍັງລອດຊີວິດ ໃນທຸກໆເຊົ້າຊາວບ້ານທຸກຄົນຈະໄດ້ຂ່າວສານພິເສດ',
     targetType: 'none',
-      imageUrl: '/roles/village_baker.png',
+      imageUrl: '/roles/village_baker.webp',
   },
   {
     id: 'witch_doctor',
@@ -738,7 +738,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'เลือกคืนชีพผู้เล่นที่ตายไปแล้วให้กลับมาพูดคุยกลางวันได้ 1 วัน (แต่ไม่มีสิทธิ์โหวต)',
     descriptionLa: 'ເລືອກຄືນຊີບຜູ້ຫຼິ້ນທີ່ຕາຍໄປແລ້ວໃຫ້ກັບມາເວົ້າລົມກາງເວັນໄດ້ 1 ວັນ (ແຕ່ບໍ່ມີສິດໂຫວດ)',
     targetType: 'single',
-      imageUrl: '/roles/witch_doctor.png',
+      imageUrl: '/roles/witch_doctor.webp',
   },
 
   // --- THIRD PARTY / NEUTRAL TEAM ---
@@ -752,7 +752,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'ชนะคนเดียวทันทีหากสามารถทำให้ตนเองโดนชาวบ้านโหวตแขวนคอในเวลากลางวันสำเร็จ',
     descriptionLa: 'ຊະນະຄົນດຽວທັນທີຫາກສາມາດເຮັດໃຫ້ຕົນເອງໂດນຊາວບ້ານໂຫວດແຂວນຄໍໃນເວລາກາງເວັນສຳເລັດ',
     targetType: 'none',
-    imageUrl: '/roles/tanner.png',
+    imageUrl: '/roles/tanner.webp',
   },
   {
     id: 'serial_killer',
@@ -764,7 +764,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'ตื่นขึ้นมาฆ่าคนได้ 1 คน/คืน ชนะคนเดียวเมื่อสามารถรอดเป็นคนสุดท้ายในเกม',
     descriptionLa: 'ຕື່ນຂຶ້ນມາຂ້າຄົນໄດ້ 1 ຄົນ/ຄືນ ຊະນະຄົນດຽວເມື່ອສາມາດລອດເປັນຄົນສຸດທ້າຍໃນເກມ',
     targetType: 'single',
-      imageUrl: '/roles/serial_killer.png',
+      imageUrl: '/roles/serial_killer.webp',
   },
   {
     id: 'cult_leader',
@@ -776,7 +776,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'เลือกชักชวนผู้เล่นเข้าร่วมลัทธิคืนละ 1 คน ชนะคนเดียวเมื่อทุกคนที่รอดชีวิตเข้าร่วมลัทธิหมด',
     descriptionLa: 'ເລືອກຊັກຊວນຜູ້ຫຼິ້ນເຂົ້າຮ່ວມລັດທິຄືນລະ 1 ຄົນ ຊະນະຄົນດຽວເມື່ອທຸກຄົນທີ່ລອດຊີວິດເຂົ້າຮ່ວມລັດທິໝົດ',
     targetType: 'single',
-      imageUrl: '/roles/cult_leader.png',
+      imageUrl: '/roles/cult_leader.webp',
   },
   {
     id: 'zombie',
@@ -788,7 +788,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'เลือกแพร่เชื้อ 1 คน/คืน เป้าหมายจะกลายเป็นซอมบี้ ชนะเมื่อผู้เล่นทุกคนที่รอดกลายเป็นซอมบี้',
     descriptionLa: 'ເລືອກແຜ່ເຊື້ອ 1 ຄົນ/ຄືນ ເປົ້າໝາຍຈະກາຍເປັນຊອມບີ້ ຊະນະເມື່ອຜູ້ຫຼິ້ນທຸກຄົນທີ່ລອດກາຍເປັນຊອມບີ້',
     targetType: 'single',
-      imageUrl: '/roles/zombie.png',
+      imageUrl: '/roles/zombie.webp',
   },
   {
     id: 'wild_child',
@@ -801,7 +801,7 @@ export const ROLES: Role[] = [
     descriptionLa: 'ຄືນທຳອິດເລືອກຜູ້ດູແລ (Hero) 1 ຄົນ ຫາກຮີໂຣ່ລອດ ຊະນະຮ່ວມຝັ່ງຊາວບ້ານ ຫາກຮີໂຣ່ຕາຍ ຈະກາຍເປັນໝາປ່າ',
     targetType: 'single',
     onlyFirstNight: true,
-      imageUrl: '/roles/wild_child.png',
+      imageUrl: '/roles/wild_child.webp',
   },
   {
     id: 'doppelganger',
@@ -814,7 +814,7 @@ export const ROLES: Role[] = [
     descriptionLa: 'ຄືນທຳອິດສະແກນຜູ້ຫຼິ້ນ 1 ຄົນ ຫາກຄົນນັ້ນຕາຍກາງທາງ ທ່ານຈະກາຍເປັນບົດບາດຂອງເຂົາໂດຍສົມບູນ',
     targetType: 'single',
     onlyFirstNight: true,
-      imageUrl: '/roles/doppelganger.png',
+      imageUrl: '/roles/doppelganger.webp',
   },
   {
     id: 'hoodlum',
@@ -827,7 +827,7 @@ export const ROLES: Role[] = [
     descriptionLa: 'ໃນຄືນທຳອິດເລືອກເປົ້າໝາຍ 2 ຄົນ ຊະນະເກມຮ່ວມກັບທີມອື່ນໆ ຫາກເປົ້າໝາຍທັງ 2 ຄົນເສຍຊີວິດລົງ',
     targetType: 'double',
     onlyFirstNight: true,
-      imageUrl: '/roles/hoodlum.png',
+      imageUrl: '/roles/hoodlum.webp',
   },
   {
     id: 'alchemist',
@@ -839,7 +839,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'เป้าหมายหลักคือปั่นป่วนและขัดขวางฝั่งที่ได้เปรียบ จะชนะก็ต่อเมื่อเกมลากยาวเกิน 6 คืนขึ้นไป',
     descriptionLa: 'ເປົ້າໝາຍຫຼັກຄືປ່ວນແລະຂັດຂວາງຝັ່ງທີ່ໄດ້ປຽບ ຈະຊະນະກໍຕໍ່ເມື່ອເກມລາກຍາວເກີນ 6 ຄືນຂຶ້ນໄປ',
     targetType: 'none',
-      imageUrl: '/roles/alchemist.png',
+      imageUrl: '/roles/alchemist.webp',
   },
   {
     id: 'alien',
@@ -851,7 +851,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'จะชนะเกมร่วมกับฝั่งอื่นๆ หากจบเกมแล้วไม่มีผู้เล่นคนใดสามารถทายบทบาทของคุณได้ถูกต้อง',
     descriptionLa: 'ຈະຊະນະເກມຮ່ວມກັບຝັ່ງອື່ນໆ ຫາກຈົບເກມແລ້ວບໍ່ມີຜູ້ຫຼິ້ນຄົນໃດສາມາດທວາຍບົດບາດຂອງທ່ານໄດ້ຖືກຕ້ອງ',
     targetType: 'none',
-      imageUrl: '/roles/alien.png',
+      imageUrl: '/roles/alien.webp',
   },
   {
     id: 'monster',
@@ -863,7 +863,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'ไม่มีพลังตื่นคืน ชนะร่วมกับฝ่ายใดก็ตามที่ยอมประนีประนอมปล่อยให้ตัวมันรอดชีวิตจนจบเกม',
     descriptionLa: 'ບໍ່ມີພະລັງຕື່ນຄືນ ຊະນະຮ່ວມກັບຝ່າຍໃດກໍຕາມທີ່ຍອມປະນີປະນອມປ່ອຍໃຫ້ຕົວມັນລອດຊີວິດຈົນຈົບເກມ',
     targetType: 'none',
-      imageUrl: '/roles/monster.png',
+      imageUrl: '/roles/monster.webp',
   },
   {
     id: 'pirate',
@@ -876,7 +876,7 @@ export const ROLES: Role[] = [
     descriptionLa: 'ຄືນທຳອິດເລືອກຜູ້ຝັງສົມບັດ ຖ້າຄົນຖືສົມບັດຕາຍຈະເກັບ 1 ຄະແນນ ສະສົມຄົບ 2 ຄະແນນຊະນະດ່ຽວ',
     targetType: 'single',
     onlyFirstNight: true,
-      imageUrl: '/roles/pirate.png',
+      imageUrl: '/roles/pirate.webp',
   },
   {
     id: 'sociopath',
@@ -888,7 +888,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'จะชนะเดี่ยวทันทีหากหลอกล่อให้สมาชิกร่วมกันโหวตแขวนคอชาวบ้านผู้บริสุทธิ์ติดต่อกัน 2 วัน',
     descriptionLa: 'ຈະຊະນະດ່ຽວທັນທີຫາກຫຼອກລໍ້ໃຫ້ສະມາຊິກຮ່ວມກັນໂຫວດແຂວນຄໍຊາວບ້ານຜູ້ບໍລິສຸດຕິດຕໍ່ກັນ 2 ວັນ',
     targetType: 'none',
-      imageUrl: '/roles/sociopath.png',
+      imageUrl: '/roles/sociopath.webp',
   },
   {
     id: 'the_count',
@@ -900,7 +900,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'ชนะร่วมหากตอนจบเกมมีผู้เล่นฝั่งซ้ายมือและขวามือของตนรอดชีวิตจำนวนเท่ากันพอดี',
     descriptionLa: 'ຊະນະຮ່ວມຫາກຕອນຈົບເກມມີຜູ້ຫຼິ້ນຝັ່ງຊ້າຍມືແລະຂວາມືຂອງຕົນລອດຊີວິດຈຳນວນເທົ່າກັນພໍດີ',
     targetType: 'none',
-      imageUrl: '/roles/the_count.png',
+      imageUrl: '/roles/the_count.webp',
   },
   {
     id: 'vampire',
@@ -912,7 +912,7 @@ export const ROLES: Role[] = [
     descriptionTh: 'เลือกดูดเลือด 1 คน/คืน เป้าหมายจะเสียชีวิตในเวลากลางคืนถัดไป ชนะเดี่ยวเมื่อฆ่าหมด',
     descriptionLa: 'ເລືອກດູດເລືອດ 1 ຄົນ/ຄືນ ເປົ້າໝາຍຈະເສຍຊີວິດໃນເວລາກາງຄືນຖັດໄປ ຊະນະດ່ຽວເມື່ອຂ້າໝົດ',
     targetType: 'single',
-      imageUrl: '/roles/vampire.png',
+      imageUrl: '/roles/vampire.webp',
   },
   {
     id: 'jack_the_ripper',
@@ -924,6 +924,6 @@ export const ROLES: Role[] = [
     descriptionTh: 'ตื่นมาฆ่าผู้เล่นได้เฉพาะผู้หญิง (เพศสมมติ/หรือผู้เล่น) ถ้าฆ่าครบ 3 คน ชนะเดี่ยวทันที',
     descriptionLa: 'ຕື່ນມາຂ້າຜູ້ຫຼິ້ນໄດ້ສະເພາະຜູ້ຍິງ (ເພດສົມມຸດ/ຫຼືຜູ້ຫຼິ້ນ) ຖ້າຂ້າຄົບ 3 ຄົນ ຊະນະດ່ຽວທັນທີ',
     targetType: 'single',
-      imageUrl: '/roles/jack_the_ripper.png',
+      imageUrl: '/roles/jack_the_ripper.webp',
   },
 ];

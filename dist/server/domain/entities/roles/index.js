@@ -11,7 +11,7 @@ exports.ROLES = [
         nightPriority: 20,
         descriptionTh: 'ตื่นพร้อมฝูง โหวตฆ่า 1 คน/คืน',
         targetType: 'single',
-        imageUrl: '/roles/werewolf.png',
+        imageUrl: '/roles/werewolf.webp',
     },
     {
         id: 'alpha_wolf',
@@ -21,7 +21,7 @@ exports.ROLES = [
         nightPriority: 20,
         descriptionTh: 'เสียงชี้ขาดในการล่า + กัดเปลี่ยนชาวบ้านเป็นหมาป่าได้ 1 ครั้ง/เกม',
         targetType: 'single',
-        imageUrl: '/roles/alpha_wolf.png',
+        imageUrl: '/roles/alpha_wolf.webp',
     },
     {
         id: 'sorcerer',
@@ -31,7 +31,7 @@ exports.ROLES = [
         nightPriority: 22,
         descriptionTh: 'ตื่นแยก ส่องหา Seer หรือหมาป่าได้ 1 คน/คืน',
         targetType: 'single',
-        imageUrl: '/roles/sorcerer.png',
+        imageUrl: '/roles/sorcerer.webp',
     },
     {
         id: 'wolf_cub',
@@ -41,7 +41,7 @@ exports.ROLES = [
         nightPriority: 20,
         descriptionTh: 'ตื่นพร้อมหมาป่า หากตนเองตาย คืนถัดไปหมาป่าจะฆ่าได้ 2 ศพ',
         targetType: 'single',
-        imageUrl: '/roles/wolf_cub.png',
+        imageUrl: '/roles/wolf_cub.webp',
     },
     {
         id: 'mystic_wolf',
@@ -51,7 +51,7 @@ exports.ROLES = [
         nightPriority: 21,
         descriptionTh: 'ส่องบทบาทเจาะจงของคนอื่นได้ 1 คน/คืน',
         targetType: 'single',
-        imageUrl: '/roles/mystic_wolf.png',
+        imageUrl: '/roles/mystic_wolf.webp',
     },
     {
         id: 'dire_wolf',
@@ -62,7 +62,7 @@ exports.ROLES = [
         descriptionTh: 'คืนแรกเลือกคู่หู 1 คน หากคู่หูตาย ตัวเองจะตายตาม',
         targetType: 'single',
         onlyFirstNight: true,
-        imageUrl: '/roles/dire_wolf.png',
+        imageUrl: '/roles/dire_wolf.webp',
     },
     {
         id: 'fruit_wolf',
@@ -72,7 +72,7 @@ exports.ROLES = [
         nightPriority: 20,
         descriptionTh: 'ตื่นพร้อมหมาป่า แต่ถ้า Seer ส่อง จะเห็นเป็น "ชาวบ้าน"',
         targetType: 'single',
-        imageUrl: '/roles/fruit_wolf.png',
+        imageUrl: '/roles/fruit_wolf.webp',
     },
     {
         id: 'big_bad_wolf',
@@ -82,7 +82,7 @@ exports.ROLES = [
         nightPriority: 20,
         descriptionTh: 'ตื่นพร้อมหมาป่า และถ้าหมาป่าตัวอื่นตายหมด จะตื่นมาฆ่าเพิ่มได้อีก 1 ศพ/คืน',
         targetType: 'single',
-        imageUrl: '/roles/big_bad_wolf.png',
+        imageUrl: '/roles/big_bad_wolf.webp',
     },
     {
         id: 'dream_wolf',
@@ -92,7 +92,7 @@ exports.ROLES = [
         nightPriority: -1,
         descriptionTh: 'ไม่รู้จักหมาป่าตัวอื่นจนกว่าจะมีหมาป่าตายไป 1 ตัว Seer ส่องเห็นเป็นหมาป่า',
         targetType: 'none',
-        imageUrl: '/roles/dream_wolf.png',
+        imageUrl: '/roles/dream_wolf.webp',
     },
     {
         id: 'scavenger_wolf',
@@ -102,7 +102,7 @@ exports.ROLES = [
         nightPriority: 23,
         descriptionTh: 'ส่องรู้บทบาทของทุกคนที่ตายในคืนนั้น',
         targetType: 'none',
-        imageUrl: '/roles/scavenger_wolf.png',
+        imageUrl: '/roles/scavenger_wolf.webp',
     },
     {
         id: 'wolf_man',
@@ -112,7 +112,7 @@ exports.ROLES = [
         nightPriority: 20,
         descriptionTh: 'ตื่นพร้อมหมาป่า แต่ถ้า Seer ส่องจะขึ้นสถานะเป็น "ชาวบ้าน" เสมอ',
         targetType: 'single',
-        imageUrl: '/roles/wolf_man.png',
+        imageUrl: '/roles/wolf_man.webp',
     },
     {
         id: 'vampire_wolf',
@@ -122,7 +122,7 @@ exports.ROLES = [
         nightPriority: 20,
         descriptionTh: 'ในคืนที่ทีมหมาป่าไม่เลือกฆ่าใครเลย สามารถดูดพลังหมาป่าด้วยกันเพื่อขโมยพลังได้',
         targetType: 'single',
-        imageUrl: '/roles/vampire_wolf.png',
+        imageUrl: '/roles/vampire_wolf.webp',
     },
     {
         id: 'cursed_wolf',
@@ -132,7 +132,7 @@ exports.ROLES = [
         nightPriority: -1,
         descriptionTh: 'เริ่มเกมเป็นชาวบ้าน แต่ถ้าโดนหมาป่ากัด จะกลายเป็นหมาป่าทันที',
         targetType: 'none',
-        imageUrl: '/roles/cursed_wolf.png',
+        imageUrl: '/roles/cursed_wolf.webp',
     },
     {
         id: 'ghost_wolf',
@@ -142,7 +142,7 @@ exports.ROLES = [
         nightPriority: 20,
         descriptionTh: 'หากตายแล้ว ยังคงตื่นขึ้นมาช่วยหมาป่าโหวตฆ่าคนได้ในเวลากลางคืน',
         targetType: 'single',
-        imageUrl: '/roles/ghost_wolf.png',
+        imageUrl: '/roles/ghost_wolf.webp',
     },
     {
         id: 'chameleon_wolf',
@@ -152,7 +152,7 @@ exports.ROLES = [
         nightPriority: 24,
         descriptionTh: 'สามารถเลือกก๊อปปี้พลังของชาวบ้านที่ตายแล้วมาใช้ได้ 1 ครั้ง/เกม',
         targetType: 'single',
-        imageUrl: '/roles/chameleon_wolf.png',
+        imageUrl: '/roles/chameleon_wolf.webp',
     },
     // --- VILLAGER TEAM ---
     {
@@ -163,7 +163,7 @@ exports.ROLES = [
         nightPriority: -1,
         descriptionTh: 'ไม่มีพลังพิเศษ เน้นหาคนร้ายจากการพูดคุยช่วงกลางวัน',
         targetType: 'none',
-        imageUrl: '/roles/villager.png',
+        imageUrl: '/roles/villager.webp',
     },
     {
         id: 'seer',
@@ -173,7 +173,7 @@ exports.ROLES = [
         nightPriority: 45,
         descriptionTh: 'เลือกส่องดูผู้เล่น 1 คน/คืน เพื่อตรวจว่าเป็น "คน" หรือ "หมาป่า"',
         targetType: 'single',
-        imageUrl: '/roles/seer.png',
+        imageUrl: '/roles/seer.webp',
     },
     {
         id: 'bodyguard',
@@ -183,7 +183,7 @@ exports.ROLES = [
         nightPriority: 30,
         descriptionTh: 'เลือกปกป้องผู้เล่น 1 คน/คืน ห้ามเลือกคนเดิมซ้ำสองคืนติดต่อกัน',
         targetType: 'single',
-        imageUrl: '/roles/bodyguard.png',
+        imageUrl: '/roles/bodyguard.webp',
     },
     {
         id: 'witch',
@@ -193,7 +193,7 @@ exports.ROLES = [
         nightPriority: 35,
         descriptionTh: 'มียาชุบชีวิต 1 ขวด ยาพิษ 1 ขวด (ใช้ขวดละ 1 ครั้ง/เกม)',
         targetType: 'double', // target1: save, target2: poison
-        imageUrl: '/roles/witch.png',
+        imageUrl: '/roles/witch.webp',
     },
     {
         id: 'hunter',
@@ -203,7 +203,7 @@ exports.ROLES = [
         nightPriority: -1,
         descriptionTh: 'หากตนเองตาย สามารถชี้เป้ายิงคนอื่นให้ตายตามได้ 1 คน',
         targetType: 'none',
-        imageUrl: '/roles/hunter.png',
+        imageUrl: '/roles/hunter.webp',
     },
     {
         id: 'cupid',
@@ -214,7 +214,7 @@ exports.ROLES = [
         descriptionTh: 'คืนแรกเลือกเชื่อมโยงผู้เล่น 2 คนเป็นคู่รัก หากคนหนึ่งตายอีกคนจะตายตาม',
         targetType: 'double',
         onlyFirstNight: true,
-        imageUrl: '/roles/cupid.png',
+        imageUrl: '/roles/cupid.webp',
     },
     {
         id: 'lycanthrope',
@@ -224,7 +224,7 @@ exports.ROLES = [
         nightPriority: -1,
         descriptionTh: 'เป็นชาวบ้าน แต่ถ้า Seer ส่องจะเห็นว่าเป็น "หมาป่า"',
         targetType: 'none',
-        imageUrl: '/roles/lycanthrope.png',
+        imageUrl: '/roles/lycanthrope.webp',
     },
     {
         id: 'spellcaster',
@@ -234,7 +234,7 @@ exports.ROLES = [
         nightPriority: 10,
         descriptionTh: 'ชี้เป้า 1 คน/คืน คนนั้นจะห้ามพิมพ์หรืองดพูดตลอดช่วงกลางวันถัดไป',
         targetType: 'single',
-        imageUrl: '/roles/spellcaster.png',
+        imageUrl: '/roles/spellcaster.webp',
     },
     {
         id: 'little_girl',
@@ -244,7 +244,7 @@ exports.ROLES = [
         nightPriority: 20,
         descriptionTh: 'แอบมองตอนหมาป่าตื่นได้ แต่มีโอกาส 25% ที่จะโดนหมาป่าจับได้และโดนฆ่าแทน',
         targetType: 'none',
-        imageUrl: '/roles/little_girl.png',
+        imageUrl: '/roles/little_girl.webp',
     },
     {
         id: 'prince',
@@ -254,7 +254,7 @@ exports.ROLES = [
         nightPriority: -1,
         descriptionTh: 'หากโดนโหวตแขวนคอ จะเฉลยบทบาทและไม่ตายจากการโหวตครั้งนั้น',
         targetType: 'none',
-        imageUrl: '/roles/prince.png',
+        imageUrl: '/roles/prince.webp',
     },
     {
         id: 'pied_piper',
@@ -264,7 +264,7 @@ exports.ROLES = [
         nightPriority: 52,
         descriptionTh: 'สะกดจิตผู้เล่น 2 คน/คืน ถ้าผู้เล่นทุกคนที่รอดโดนสะกดจิตหมด จะชนะคนเดียว',
         targetType: 'double',
-        imageUrl: '/roles/pied_piper.png',
+        imageUrl: '/roles/pied_piper.webp',
     },
     {
         id: 'priest',
@@ -274,7 +274,7 @@ exports.ROLES = [
         nightPriority: 31,
         descriptionTh: 'เลือกสาดน้ำมนต์ใส่ 1 คน/เกม ถ้าคนนั้นเป็นหมาป่าจะตายทันที ถ้าไม่ใช่จะรอด',
         targetType: 'single',
-        imageUrl: '/roles/priest.png',
+        imageUrl: '/roles/priest.webp',
     },
     {
         id: 'mayor',
@@ -284,7 +284,7 @@ exports.ROLES = [
         nightPriority: -1,
         descriptionTh: 'โหวตกลางวัน คะแนนโหวตนับเป็น 2 คะแนนเสมอ',
         targetType: 'none',
-        imageUrl: '/roles/mayor.png',
+        imageUrl: '/roles/mayor.webp',
     },
     {
         id: 'idiot',
@@ -294,7 +294,7 @@ exports.ROLES = [
         nightPriority: -1,
         descriptionTh: 'หากโดนโหวตแขวนคอ จะเปิดเผยบทบาทและไม่ตาย แต่หลังจากนั้นจะไม่มีสิทธิ์โหวต',
         targetType: 'none',
-        imageUrl: '/roles/idiot.png',
+        imageUrl: '/roles/idiot.webp',
     },
     {
         id: 'old_man',
@@ -304,7 +304,7 @@ exports.ROLES = [
         nightPriority: -1,
         descriptionTh: 'จะมีชีวิตอยู่ตามจำนวนคืนที่ระบบสุ่มกำหนด แล้วจะแก่ตายเองตามธรรมชาติ',
         targetType: 'none',
-        imageUrl: '/roles/old_man.png',
+        imageUrl: '/roles/old_man.webp',
     },
     {
         id: 'tough_guy',
@@ -314,7 +314,7 @@ exports.ROLES = [
         nightPriority: -1,
         descriptionTh: 'ถ้าโดนหมาป่ากัด จะไม่ตายในคืนนั้น แต่จะไปตายในช่วงเย็นของวันถัดไป',
         targetType: 'none',
-        imageUrl: '/roles/tough_guy.png',
+        imageUrl: '/roles/tough_guy.webp',
     },
     {
         id: 'appalachian',
@@ -324,7 +324,7 @@ exports.ROLES = [
         nightPriority: 40,
         descriptionTh: 'ล็อคประตูบ้านตัวเอง ป้องกันการโจมตีจากหมาป่าและฆาตกรได้พร้อมกัน 1 คืน/เกม',
         targetType: 'none',
-        imageUrl: '/roles/appalachian.png',
+        imageUrl: '/roles/appalachian.webp',
     },
     {
         id: 'leprechaun',
@@ -334,7 +334,7 @@ exports.ROLES = [
         nightPriority: 32,
         descriptionTh: 'เลือกเบี่ยงเบนเป้าหมายการโจมตีจากผู้เล่นหนึ่งไปยังอีกคนได้ 1 ครั้ง/คืน',
         targetType: 'double',
-        imageUrl: '/roles/leprechaun.png',
+        imageUrl: '/roles/leprechaun.webp',
     },
     {
         id: 'martyr',
@@ -344,7 +344,7 @@ exports.ROLES = [
         nightPriority: -1,
         descriptionTh: 'สามารถเลือกยอมรับความตายแทนใครก็ได้ที่กำลังจะตายในวันนั้น',
         targetType: 'none',
-        imageUrl: '/roles/martyr.png',
+        imageUrl: '/roles/martyr.webp',
     },
     {
         id: 'seer_apprentice',
@@ -354,7 +354,7 @@ exports.ROLES = [
         nightPriority: -1,
         descriptionTh: 'เริ่มเกมไม่มีพลัง หากหมอดูตัวจริงตาย ตนจะสืบทอดเป็นหมอดูแทนทันที',
         targetType: 'none',
-        imageUrl: '/roles/seer_apprentice.png',
+        imageUrl: '/roles/seer_apprentice.webp',
     },
     {
         id: 'mason',
@@ -365,7 +365,7 @@ exports.ROLES = [
         descriptionTh: 'ในคืนแรก จะได้รู้ตัวว่าผู้เล่นคนอื่นคนไหนที่เป็นช่างอิฐด้วยกันบ้าง',
         targetType: 'none',
         onlyFirstNight: true,
-        imageUrl: '/roles/mason.png',
+        imageUrl: '/roles/mason.webp',
     },
     {
         id: 'gravedigger',
@@ -375,7 +375,7 @@ exports.ROLES = [
         nightPriority: 41,
         descriptionTh: 'ในช่วงคืนถัดมา จะได้ทราบตัวตนที่แท้จริงของผู้เล่นที่ถูกโหวตแขวนคอเมื่อกลางวัน',
         targetType: 'none',
-        imageUrl: '/roles/gravedigger.png',
+        imageUrl: '/roles/gravedigger.webp',
     },
     {
         id: 'insomniac',
@@ -385,7 +385,7 @@ exports.ROLES = [
         nightPriority: 70,
         descriptionTh: 'ในตอนท้ายของทุกคืน จะได้ส่องเช็คดูว่าบทบาทของตัวเองยังเป็นเหมือนเดิมหรือไม่',
         targetType: 'none',
-        imageUrl: '/roles/insomniac.png',
+        imageUrl: '/roles/insomniac.webp',
     },
     {
         id: 'drunk',
@@ -395,7 +395,7 @@ exports.ROLES = [
         nightPriority: -1,
         descriptionTh: 'คืนที่ 1-2 จะไม่รู้ตัวตน คิดว่าเป็นชาวบ้านธรรมดา คืนที่ 3 เฉลยบทบาทจริง',
         targetType: 'none',
-        imageUrl: '/roles/drunk.png',
+        imageUrl: '/roles/drunk.webp',
     },
     {
         id: 'beholder',
@@ -406,7 +406,7 @@ exports.ROLES = [
         descriptionTh: 'ในคืนแรก จะได้รับการส่องดูและทราบว่าใครในห้องคือหมอดู (Seer) ตัวจริง',
         targetType: 'none',
         onlyFirstNight: true,
-        imageUrl: '/roles/beholder.png',
+        imageUrl: '/roles/beholder.webp',
     },
     {
         id: 'purgator',
@@ -416,7 +416,7 @@ exports.ROLES = [
         nightPriority: 42,
         descriptionTh: 'ริบพลังพิเศษหรือยากลางคืนของเป้าหมาย 1 คนมาทำลายทิ้งได้ 1 ครั้ง/เกม',
         targetType: 'single',
-        imageUrl: '/roles/purgator.png',
+        imageUrl: '/roles/purgator.webp',
     },
     {
         id: 'oracle',
@@ -426,7 +426,7 @@ exports.ROLES = [
         nightPriority: -1,
         descriptionTh: 'จะได้รับแจ้งจำนวนหมาป่าที่ยังเหลือรอดชีวิตอยู่ทุกครั้งหลังจบเวลากลางวัน',
         targetType: 'none',
-        imageUrl: '/roles/oracle.png',
+        imageUrl: '/roles/oracle.webp',
     },
     {
         id: 'ghost',
@@ -436,7 +436,7 @@ exports.ROLES = [
         nightPriority: -1,
         descriptionTh: 'เป็นผู้เล่นชาวบ้านคนแรกที่ตาย สามารถทิ้งอักษรใบ้ 1 ตัวไว้บนบอร์ดตอนเช้าได้',
         targetType: 'none',
-        imageUrl: '/roles/ghost.png',
+        imageUrl: '/roles/ghost.webp',
     },
     {
         id: 'pacifist',
@@ -446,7 +446,7 @@ exports.ROLES = [
         nightPriority: -1,
         descriptionTh: 'สามารถเลือกใช้อภิสิทธิ์หยุดการแขวนคอของผู้เล่นในวันนั้นได้ 1 ครั้ง/เกม',
         targetType: 'none',
-        imageUrl: '/roles/pacifist.png',
+        imageUrl: '/roles/pacifist.webp',
     },
     {
         id: 'village_idiot',
@@ -456,7 +456,7 @@ exports.ROLES = [
         nightPriority: -1,
         descriptionTh: 'ป่วนระบบโหวตทำให้ทุกคนสลับหน้าจอกลางวันไปโหวตมั่วซั่วได้ 1 วันเต็ม',
         targetType: 'none',
-        imageUrl: '/roles/village_idiot.png',
+        imageUrl: '/roles/village_idiot.webp',
     },
     {
         id: 'troublemaker',
@@ -466,7 +466,7 @@ exports.ROLES = [
         nightPriority: 12,
         descriptionTh: 'สลับบทบาทของคนอื่น 2 คนในห้องโดยที่ทั้งสองคนไม่รู้ตัว 1 ครั้ง/เกม',
         targetType: 'double',
-        imageUrl: '/roles/troublemaker.png',
+        imageUrl: '/roles/troublemaker.webp',
     },
     {
         id: 'amnesiac',
@@ -476,7 +476,7 @@ exports.ROLES = [
         nightPriority: 47,
         descriptionTh: 'ระบบจะสุ่มดึงพลังบทบาทอื่นๆ มาให้คุณกดใช้ในตอนกลางคืน คืนละ 1 อย่าง',
         targetType: 'single',
-        imageUrl: '/roles/amnesiac.png',
+        imageUrl: '/roles/amnesiac.webp',
     },
     {
         id: 'beast_hunter',
@@ -486,7 +486,7 @@ exports.ROLES = [
         nightPriority: 39,
         descriptionTh: 'วางกับดักป้องกันเพื่อน หากคืนนั้นหมาป่าเข้ามาทำร้ายเป้าหมาย หมาป่าจะตายเอง',
         targetType: 'single',
-        imageUrl: '/roles/beast_hunter.png',
+        imageUrl: '/roles/beast_hunter.webp',
     },
     {
         id: 'body_snatcher',
@@ -496,7 +496,7 @@ exports.ROLES = [
         nightPriority: 48,
         descriptionTh: 'ขโมยบทบาทและพลังของผู้เล่นที่เพิ่งตายมาใช้แทน 1 ครั้ง/เกม',
         targetType: 'single',
-        imageUrl: '/roles/body_snatcher.png',
+        imageUrl: '/roles/body_snatcher.webp',
     },
     {
         id: 'detective',
@@ -506,7 +506,7 @@ exports.ROLES = [
         nightPriority: 46,
         descriptionTh: 'เลือกเป้าหมาย 2 คนเพื่อสแกนว่า "อยู่ทีมเดียวกัน" หรือ "อยู่คนละทีม"',
         targetType: 'double',
-        imageUrl: '/roles/detective.png',
+        imageUrl: '/roles/detective.webp',
     },
     {
         id: 'diseased',
@@ -516,7 +516,7 @@ exports.ROLES = [
         nightPriority: -1,
         descriptionTh: 'หากโดนหมาป่ากัดจนตาย คืนถัดไปหมาป่าจะติดเชื้อและตื่นมาฆ่าใครไม่ได้เลย 1 คืน',
         targetType: 'none',
-        imageUrl: '/roles/diseased.png',
+        imageUrl: '/roles/diseased.webp',
     },
     {
         id: 'gunsmith',
@@ -526,7 +526,7 @@ exports.ROLES = [
         nightPriority: 15,
         descriptionTh: 'มอบกระสุนเงินให้ผู้เล่นอื่น 1 ลูก ผู้รับจะเลือกยิงใครก็ได้ในตอนกลางวัน',
         targetType: 'single',
-        imageUrl: '/roles/gunsmith.png',
+        imageUrl: '/roles/gunsmith.webp',
     },
     {
         id: 'investigator',
@@ -536,7 +536,7 @@ exports.ROLES = [
         nightPriority: 46,
         descriptionTh: 'สแกน 1 คน ระบบจะแสดงชื่อ 3 บทบาท (1 ในนั้นคือบทจริงของเขา)',
         targetType: 'single',
-        imageUrl: '/roles/investigator.png',
+        imageUrl: '/roles/investigator.webp',
     },
     {
         id: 'knight',
@@ -546,7 +546,7 @@ exports.ROLES = [
         nightPriority: -1,
         descriptionTh: 'หากโดนหมาป่าโหวตฆ่า อัศวินจะตาย แต่หมาป่าตัวที่ลงมือจะตายตกตามกันไปด้วย',
         targetType: 'none',
-        imageUrl: '/roles/knight.png',
+        imageUrl: '/roles/knight.webp',
     },
     {
         id: 'mentalist',
@@ -556,7 +556,7 @@ exports.ROLES = [
         nightPriority: 46,
         descriptionTh: 'สแกนผู้เล่น 2 คน เพื่อดูว่าในกลุ่มนั้นมีหมาป่าอยู่กี่ตัว (0 / 1 / 2 ตัว)',
         targetType: 'double',
-        imageUrl: '/roles/mentalist.png',
+        imageUrl: '/roles/mentalist.webp',
     },
     {
         id: 'noble',
@@ -566,7 +566,7 @@ exports.ROLES = [
         nightPriority: -1,
         descriptionTh: 'หากผลโหวตแขวนคอกลางวันเสมอกัน สิทธิ์การตัดสินใจขั้นเด็ดขาดจะตกเป็นของขุนนาง',
         targetType: 'none',
-        imageUrl: '/roles/noble.png',
+        imageUrl: '/roles/noble.webp',
     },
     {
         id: 'recluse',
@@ -576,7 +576,7 @@ exports.ROLES = [
         nightPriority: -1,
         descriptionTh: 'ชาวบ้านสันโดษ แต่ถ้า Sorcerer สแกน จะขึ้นผลลัพธ์เป็น Seer (หมอดู)',
         targetType: 'none',
-        imageUrl: '/roles/recluse.png',
+        imageUrl: '/roles/recluse.webp',
     },
     {
         id: 'scapegoat',
@@ -586,7 +586,7 @@ exports.ROLES = [
         nightPriority: -1,
         descriptionTh: 'หากผลโหวตกลางวันเสมอกัน และไม่มีใครตัดสินได้ แพะรับบาปจะโดนประหารแทนทันที',
         targetType: 'none',
-        imageUrl: '/roles/scapegoat.png',
+        imageUrl: '/roles/scapegoat.webp',
     },
     {
         id: 'time_lord',
@@ -596,7 +596,7 @@ exports.ROLES = [
         nightPriority: -1,
         descriptionTh: 'สามารถสั่งลดหรือยืดเวลาการคุยกลางวันออกไปได้ 1 ครั้ง/เกม',
         targetType: 'none',
-        imageUrl: '/roles/time_lord.png',
+        imageUrl: '/roles/time_lord.webp',
     },
     {
         id: 'village_baker',
@@ -606,7 +606,7 @@ exports.ROLES = [
         nightPriority: -1,
         descriptionTh: 'ตราบใดที่คนอบขนมยังรอดชีวิต ในทุกๆ เช้าชาวบ้านทุกคนจะได้ข่าวสารพิเศษ',
         targetType: 'none',
-        imageUrl: '/roles/village_baker.png',
+        imageUrl: '/roles/village_baker.webp',
     },
     {
         id: 'witch_doctor',
@@ -616,7 +616,7 @@ exports.ROLES = [
         nightPriority: 49,
         descriptionTh: 'เลือกคืนชีพผู้เล่นที่ตายไปแล้วให้กลับมาพูดคุยกลางวันได้ 1 วัน (แต่ไม่มีสิทธิ์โหวต)',
         targetType: 'single',
-        imageUrl: '/roles/witch_doctor.png',
+        imageUrl: '/roles/witch_doctor.webp',
     },
     // --- THIRD PARTY / NEUTRAL TEAM ---
     {
@@ -627,7 +627,7 @@ exports.ROLES = [
         nightPriority: -1,
         descriptionTh: 'ชนะคนเดียวทันทีหากสามารถทำให้ตนเองโดนชาวบ้านโหวตแขวนคอในเวลากลางวันสำเร็จ',
         targetType: 'none',
-        imageUrl: '/roles/tanner.png',
+        imageUrl: '/roles/tanner.webp',
     },
     {
         id: 'serial_killer',
@@ -637,7 +637,7 @@ exports.ROLES = [
         nightPriority: 55,
         descriptionTh: 'ตื่นขึ้นมาฆ่าคนได้ 1 คน/คืน ชนะคนเดียวเมื่อสามารถรอดเป็นคนสุดท้ายในเกม',
         targetType: 'single',
-        imageUrl: '/roles/serial_killer.png',
+        imageUrl: '/roles/serial_killer.webp',
     },
     {
         id: 'cult_leader',
@@ -647,7 +647,7 @@ exports.ROLES = [
         nightPriority: 50,
         descriptionTh: 'เลือกชักชวนผู้เล่นเข้าร่วมลัทธิคืนละ 1 คน ชนะคนเดียวเมื่อทุกคนที่รอดชีวิตเข้าร่วมลัทธิหมด',
         targetType: 'single',
-        imageUrl: '/roles/cult_leader.png',
+        imageUrl: '/roles/cult_leader.webp',
     },
     {
         id: 'zombie',
@@ -657,7 +657,7 @@ exports.ROLES = [
         nightPriority: 56,
         descriptionTh: 'เลือกแพร่เชื้อ 1 คน/คืน เป้าหมายจะกลายเป็นซอมบี้ ชนะเมื่อผู้เล่นทุกคนที่รอดกลายเป็นซอมบี้',
         targetType: 'single',
-        imageUrl: '/roles/zombie.png',
+        imageUrl: '/roles/zombie.webp',
     },
     {
         id: 'wild_child',
@@ -668,7 +668,7 @@ exports.ROLES = [
         descriptionTh: 'คืนแรกเลือกผู้ดูแล (Hero) 1 คน หากฮีโร่รอด ชนะร่วมฝั่งชาวบ้าน หากฮีโร่ตาย จะกลายเป็นหมาป่า',
         targetType: 'single',
         onlyFirstNight: true,
-        imageUrl: '/roles/wild_child.png',
+        imageUrl: '/roles/wild_child.webp',
     },
     {
         id: 'doppelganger',
@@ -679,7 +679,7 @@ exports.ROLES = [
         descriptionTh: 'คืนแรกสแกนผู้เล่น 1 คน หากคนนั้นตายกลางทาง คุณจะกลายเป็นบทบาทของเขาโดยสมบูรณ์',
         targetType: 'single',
         onlyFirstNight: true,
-        imageUrl: '/roles/doppelganger.png',
+        imageUrl: '/roles/doppelganger.webp',
     },
     {
         id: 'hoodlum',
@@ -690,7 +690,7 @@ exports.ROLES = [
         descriptionTh: 'ในคืนแรกเลือกเป้าหมาย 2 คน ชนะเกมร่วมกับทีมอื่นๆ หากเป้าหมายทั้ง 2 คนเสียชีวิตลง',
         targetType: 'double',
         onlyFirstNight: true,
-        imageUrl: '/roles/hoodlum.png',
+        imageUrl: '/roles/hoodlum.webp',
     },
     {
         id: 'alchemist',
@@ -700,7 +700,7 @@ exports.ROLES = [
         nightPriority: -1,
         descriptionTh: 'เป้าหมายหลักคือปั่นป่วนและขัดขวางฝั่งที่ได้เปรียบ จะชนะก็ต่อเมื่อเกมลากยาวเกิน 6 คืนขึ้นไป',
         targetType: 'none',
-        imageUrl: '/roles/alchemist.png',
+        imageUrl: '/roles/alchemist.webp',
     },
     {
         id: 'alien',
@@ -710,7 +710,7 @@ exports.ROLES = [
         nightPriority: -1,
         descriptionTh: 'จะชนะเกมร่วมกับฝั่งอื่นๆ หากจบเกมแล้วไม่มีผู้เล่นคนใดสามารถทายบทบาทของคุณได้ถูกต้อง',
         targetType: 'none',
-        imageUrl: '/roles/alien.png',
+        imageUrl: '/roles/alien.webp',
     },
     {
         id: 'monster',
@@ -720,7 +720,7 @@ exports.ROLES = [
         nightPriority: -1,
         descriptionTh: 'ไม่มีพลังตื่นคืน ชนะร่วมกับฝ่ายใดก็ตามที่ยอมประนีประนอมปล่อยให้ตัวมันรอดชีวิตจนจบเกม',
         targetType: 'none',
-        imageUrl: '/roles/monster.png',
+        imageUrl: '/roles/monster.webp',
     },
     {
         id: 'pirate',
@@ -731,7 +731,7 @@ exports.ROLES = [
         descriptionTh: 'คืนแรกเลือกผู้ฝังสมบัติ ถ้าคนถือสมบัติตายจะเก็บ 1 คะแนน สะสมครบ 2 คะแนนชนะเดี่ยว',
         targetType: 'single',
         onlyFirstNight: true,
-        imageUrl: '/roles/pirate.png',
+        imageUrl: '/roles/pirate.webp',
     },
     {
         id: 'sociopath',
@@ -741,7 +741,7 @@ exports.ROLES = [
         nightPriority: -1,
         descriptionTh: 'จะชนะเดี่ยวทันทีหากหลอกล่อให้สมาชิกร่วมกันโหวตแขวนคอชาวบ้านผู้บริสุทธิ์ติดต่อกัน 2 วัน',
         targetType: 'none',
-        imageUrl: '/roles/sociopath.png',
+        imageUrl: '/roles/sociopath.webp',
     },
     {
         id: 'the_count',
@@ -751,7 +751,7 @@ exports.ROLES = [
         nightPriority: -1,
         descriptionTh: 'ชนะร่วมหากตอนจบเกมมีผู้เล่นฝั่งซ้ายมือและขวามือของตนรอดชีวิตจำนวนเท่ากันพอดี',
         targetType: 'none',
-        imageUrl: '/roles/the_count.png',
+        imageUrl: '/roles/the_count.webp',
     },
     {
         id: 'vampire',
@@ -761,7 +761,7 @@ exports.ROLES = [
         nightPriority: 58,
         descriptionTh: 'เลือกดูดเลือด 1 คน/คืน เป้าหมายจะเสียชีวิตในเวลากลางคืนถัดไป ชนะเดี่ยวเมื่อฆ่าหมด',
         targetType: 'single',
-        imageUrl: '/roles/vampire.png',
+        imageUrl: '/roles/vampire.webp',
     },
     {
         id: 'jack_the_ripper',
@@ -771,6 +771,6 @@ exports.ROLES = [
         nightPriority: 59,
         descriptionTh: 'ตื่นมาฆ่าผู้เล่นได้เฉพาะผู้หญิง (เพศสมมติ/หรือผู้เล่น) ถ้าฆ่าครบ 3 คน ชนะเดี่ยวทันที',
         targetType: 'single',
-        imageUrl: '/roles/jack_the_ripper.png',
+        imageUrl: '/roles/jack_the_ripper.webp',
     },
 ];

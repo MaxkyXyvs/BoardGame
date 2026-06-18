@@ -444,11 +444,11 @@ export default function EKGameClient({ roomId }: { roomId: string }) {
                 style={{ width: 'clamp(52px,11vw,72px)', height: 'clamp(74px,15.5vw,100px)' }}>
                 {gameState.discardPile.length > 0 ? (() => {
                   const topCard = gameState.discardPile[gameState.discardPile.length - 1];
-                  const imgMap: Record<string,string> = { EXPLODING_KITTEN:'/ek-cards/exploding-kitten.png',DEFUSE:'/ek-cards/defuse.png',SEE_THE_FUTURE:'/ek-cards/see-the-future.png',SHUFFLE:'/ek-cards/shuffle.png',SKIP:'/ek-cards/skip.png',NOPE:'/ek-cards/nope.png',ATTACK:'/ek-cards/attack.png',FAVOR:'/ek-cards/favor.png',CAT_1:'/ek-cards/cat-watermelon.png',CAT_2:'/ek-cards/cat-taco.png',CAT_3:'/ek-cards/cat-beard.png',CAT_4:'/ek-cards/cat-potato.png',CAT_5:'/ek-cards/cat-rainbow.png' };
+                  const imgMap: Record<string,string> = { EXPLODING_KITTEN:'/ek-cards/exploding-kitten.webp',DEFUSE:'/ek-cards/defuse.webp',SEE_THE_FUTURE:'/ek-cards/see-the-future.webp',SHUFFLE:'/ek-cards/shuffle.webp',SKIP:'/ek-cards/skip.webp',NOPE:'/ek-cards/nope.webp',ATTACK:'/ek-cards/attack.webp',FAVOR:'/ek-cards/favor.webp',CAT_1:'/ek-cards/cat-watermelon.webp',CAT_2:'/ek-cards/cat-taco.webp',CAT_3:'/ek-cards/cat-beard.webp',CAT_4:'/ek-cards/cat-potato.webp',CAT_5:'/ek-cards/cat-rainbow.webp' };
                   return (
                     <div className="absolute inset-0 flex flex-col p-1 bg-rose-950/30">
                       <span className="font-extrabold px-0.5 rounded uppercase tracking-wider bg-rose-950/60 text-rose-300/60 border border-rose-900/30 self-start mb-0.5 leading-none" style={{ fontSize: '5px' }}>{topCard.type.replace(/_/g,' ')}</span>
-                      <div className="w-full flex-1 rounded-lg overflow-hidden border border-rose-900/30 relative"><Image src={imgMap[topCard.type]||'/exploding-kittens-icon.png'} alt={topCard.name} fill sizes="(max-width: 768px) 80px, 120px" className="object-cover" /></div>
+                      <div className="w-full flex-1 rounded-lg overflow-hidden border border-rose-900/30 relative"><Image src={imgMap[topCard.type]||'/exploding-kittens-icon.webp'} alt={topCard.name} fill sizes="(max-width: 768px) 80px, 120px" className="object-cover" /></div>
                       <div className="w-full text-center font-bold text-rose-200/60 mt-0.5" style={{ fontSize: '6px' }}>{topCard.name}</div>
                     </div>
                   );
@@ -591,13 +591,13 @@ export default function EKGameClient({ roomId }: { roomId: string }) {
                 <p className="text-xs text-rose-200/50 mb-5 font-medium">ไพ่ 3 ใบแรกของกองจั่ว (ใบแรกจะถูกจั่วก่อน)</p>
                 <div className="flex justify-center gap-3 mb-5">
                   {gameState.futureCards.map((card: any, idx: number) => {
-                    const imgMap: Record<string,string> = { EXPLODING_KITTEN:'/ek-cards/exploding-kitten.png',DEFUSE:'/ek-cards/defuse.png',SEE_THE_FUTURE:'/ek-cards/see-the-future.png',SHUFFLE:'/ek-cards/shuffle.png',SKIP:'/ek-cards/skip.png',NOPE:'/ek-cards/nope.png',ATTACK:'/ek-cards/attack.png',FAVOR:'/ek-cards/favor.png',CAT_1:'/ek-cards/cat-watermelon.png',CAT_2:'/ek-cards/cat-taco.png',CAT_3:'/ek-cards/cat-beard.png',CAT_4:'/ek-cards/cat-potato.png',CAT_5:'/ek-cards/cat-rainbow.png' };
+                    const imgMap: Record<string,string> = { EXPLODING_KITTEN:'/ek-cards/exploding-kitten.webp',DEFUSE:'/ek-cards/defuse.webp',SEE_THE_FUTURE:'/ek-cards/see-the-future.webp',SHUFFLE:'/ek-cards/shuffle.webp',SKIP:'/ek-cards/skip.webp',NOPE:'/ek-cards/nope.webp',ATTACK:'/ek-cards/attack.webp',FAVOR:'/ek-cards/favor.webp',CAT_1:'/ek-cards/cat-watermelon.webp',CAT_2:'/ek-cards/cat-taco.webp',CAT_3:'/ek-cards/cat-beard.webp',CAT_4:'/ek-cards/cat-potato.webp',CAT_5:'/ek-cards/cat-rainbow.webp' };
                     return (
                       <div key={card.id} className="flex flex-col items-center gap-1.5 w-20">
                         <span className="text-[10px] text-pink-400 font-bold font-mono">ใบที่ {idx + 1}</span>
                         <div className="w-20 h-28 bg-rose-950/30 border border-rose-900/30 rounded-lg flex flex-col p-1 overflow-hidden relative">
                           <span className="text-[5px] font-extrabold px-0.5 rounded uppercase bg-rose-950/60 text-rose-300/60 border border-rose-900/30 self-start mb-0.5 leading-none">{card.type.replace(/_/g,' ')}</span>
-                          <div className="w-full flex-1 rounded overflow-hidden border border-rose-900/20 relative"><Image src={imgMap[card.type]||'/exploding-kittens-icon.png'} alt={card.name} fill sizes="(max-width: 768px) 80px, 120px" className="object-cover" /></div>
+                          <div className="w-full flex-1 rounded overflow-hidden border border-rose-900/20 relative"><Image src={imgMap[card.type]||'/exploding-kittens-icon.webp'} alt={card.name} fill sizes="(max-width: 768px) 80px, 120px" className="object-cover" /></div>
                           <div className="w-full text-center font-bold text-[8px] text-rose-200/60 mt-1 leading-tight">{card.name}</div>
                         </div>
                       </div>

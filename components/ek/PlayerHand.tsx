@@ -11,19 +11,19 @@ interface PlayerHandProps {
 }
 
 const cardImageMap: Record<string, string> = {
-  EXPLODING_KITTEN: '/ek-cards/exploding-kitten.png',
-  DEFUSE: '/ek-cards/defuse.png',
-  SEE_THE_FUTURE: '/ek-cards/see-the-future.png',
-  SHUFFLE: '/ek-cards/shuffle.png',
-  SKIP: '/ek-cards/skip.png',
-  NOPE: '/ek-cards/nope.png',
-  ATTACK: '/ek-cards/attack.png',
-  FAVOR: '/ek-cards/favor.png',
-  CAT_1: '/ek-cards/cat-watermelon.png',
-  CAT_2: '/ek-cards/cat-taco.png',
-  CAT_3: '/ek-cards/cat-beard.png',
-  CAT_4: '/ek-cards/cat-potato.png',
-  CAT_5: '/ek-cards/cat-rainbow.png',
+  EXPLODING_KITTEN: '/ek-cards/exploding-kitten.webp',
+  DEFUSE: '/ek-cards/defuse.webp',
+  SEE_THE_FUTURE: '/ek-cards/see-the-future.webp',
+  SHUFFLE: '/ek-cards/shuffle.webp',
+  SKIP: '/ek-cards/skip.webp',
+  NOPE: '/ek-cards/nope.webp',
+  ATTACK: '/ek-cards/attack.webp',
+  FAVOR: '/ek-cards/favor.webp',
+  CAT_1: '/ek-cards/cat-watermelon.webp',
+  CAT_2: '/ek-cards/cat-taco.webp',
+  CAT_3: '/ek-cards/cat-beard.webp',
+  CAT_4: '/ek-cards/cat-potato.webp',
+  CAT_5: '/ek-cards/cat-rainbow.webp',
 };
 
 const cardBorderMap: Record<string, string> = {
@@ -74,7 +74,7 @@ export default function PlayerHand({ hand, selectedCards, onSelectCard }: Player
             const borderClass = cardBorderMap[card.type] || 'border-rose-900/40 bg-rose-950/20';
             const badgeClass = textBadgeMap[card.type] || 'bg-rose-950/30 text-rose-300/70 border border-rose-900/30';
             const glowClass = glowMap[card.type] || 'shadow-rose-500/20';
-            const imageSrc = cardImageMap[card.type] || '/exploding-kittens-icon.png';
+            const imageSrc = cardImageMap[card.type] || '/exploding-kittens-icon.webp';
 
             return (
               <div
