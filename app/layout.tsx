@@ -18,8 +18,8 @@ const notoLao = Noto_Sans_Lao({
 });
 
 export const metadata: Metadata = {
-  title: "Ultimate Werewolf Deluxe Edition - บอร์ดเกมมนุษย์หมาป่าออนไลน์",
-  description: "ระบบช่วยเล่นเกมมนุษย์หมาป่า Ultimate Werewolf Deluxe Edition ภาษาไทย 100% พร้อมบอร์ดผู้ดำเนินรายการและเสียงพูดช่วยกำกับเกมฟรี",
+  title: "BoardGame Hub - แหล่งรวมบอร์ดเกมออนไลน์",
+  description: "ระบบช่วยเล่นบอร์ดเกมออนไลน์ฟรี ภาษาไทย 100% เล่นง่ายผ่านหน้าเว็บ",
 };
 
 // viewport-fit=cover: tells Safari to use the full screen including notch/home-indicator area
