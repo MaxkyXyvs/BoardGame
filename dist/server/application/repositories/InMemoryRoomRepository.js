@@ -1,5 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.saveToRedis = saveToRedis;
+exports.loadFromRedis = loadFromRedis;
 exports.createRoom = createRoom;
 exports.getRoom = getRoom;
 exports.deleteRoom = deleteRoom;
@@ -17,7 +19,75 @@ exports.modRevivePlayer = modRevivePlayer;
 exports.modMutePlayer = modMutePlayer;
 const gameEngine_1 = require("../../domain/services/gameEngine");
 const roles_1 = require("../../domain/entities/roles");
+const redisClient_1 = require("../../infrastructure/redisClient");
 const rooms = {};
+async function saveToRedis(roomId) {
+    if (!redisClient_1.redis)
+        return;
+    const room = rooms[roomId.toUpperCase()];
+    if (room) {
+        try {
+            await redisClient_1.redis.set(`ww_room:${roomId.toUpperCase()}`, JSON.stringify(room), 'EX', 86400); // 24h TTL
+        }
+        catch (err) {
+            console.error(`Error saving Werewolf room ${roomId} to Redis:`, err);
+        }
+    }
+}
+async function loadFromRedis(roomId) {
+    if (!redisClient_1.redis)
+        return false;
+    const key = `ww_room:${roomId.toUpperCase()}`;
+    try {
+        const data = await redisClient_1.redis.get(key);
+        if (data) {
+            rooms[roomId.toUpperCase()] = JSON.parse(data);
+            return true;
+        }
+    }
+    catch (err) {
+        console.error(`Error loading Werewolf room ${roomId} from Redis:`, err);
+    }
+    return false;
+}
+function remapPlayerId(room, oldId, newId) {
+    if (room.hostId === oldId)
+        room.hostId = newId;
+    if (room.spellcasterTargetId === oldId)
+        room.spellcasterTargetId = newId;
+    if (room.bodyguardLastTargetId === oldId)
+        room.bodyguardLastTargetId = newId;
+    for (const player of Object.values(room.players)) {
+        if (player.id === oldId)
+            player.id = newId;
+        if (player.loverId === oldId)
+            player.loverId = newId;
+        if (player.wildChildHeroId === oldId)
+            player.wildChildHeroId = newId;
+        if (player.doppelgangerTargetId === oldId)
+            player.doppelgangerTargetId = newId;
+        if (player.hoodlumTargetIds) {
+            player.hoodlumTargetIds = player.hoodlumTargetIds.map(id => id === oldId ? newId : id);
+        }
+        if (player.pirateTreasurePlayerId === oldId)
+            player.pirateTreasurePlayerId = newId;
+    }
+    for (const action of Object.values(room.nightActions)) {
+        if (action.targetId1 === oldId)
+            action.targetId1 = newId;
+        if (action.targetId2 === oldId)
+            action.targetId2 = newId;
+    }
+    if (room.votes[oldId] !== undefined) {
+        room.votes[newId] = room.votes[oldId];
+        delete room.votes[oldId];
+    }
+    for (const [voterId, targetId] of Object.entries(room.votes)) {
+        if (targetId === oldId) {
+            room.votes[voterId] = newId;
+        }
+    }
+}
 // Helper to shuffle an array
 function shuffle(array) {
     const arr = [...array];
@@ -78,7 +148,8 @@ function joinRoom(roomId, playerId, name) {
     const existingEntry = Object.entries(room.players).find(([, p]) => p.name === name && !p.id.startsWith('bot_'));
     if (existingEntry) {
         const [oldSocketId, oldPlayer] = existingEntry;
-        // Transfer the player to the new socket ID
+        // Transfer player socket ID and properties
+        remapPlayerId(room, oldSocketId, playerId);
         delete room.players[oldSocketId];
         oldPlayer.id = playerId;
         room.players[playerId] = oldPlayer;

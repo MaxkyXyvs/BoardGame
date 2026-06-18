@@ -1,12 +1,58 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.saveToRedis = saveToRedis;
+exports.loadFromRedis = loadFromRedis;
 exports.createRoom = createRoom;
 exports.getRoom = getRoom;
 exports.joinRoom = joinRoom;
 exports.leaveRoom = leaveRoom;
 exports.resetRoom = resetRoom;
 exports.filterStateForPlayer = filterStateForPlayer;
+const redisClient_1 = require("../../infrastructure/redisClient");
 const dalmutiRooms = {};
+async function saveToRedis(roomId) {
+    if (!redisClient_1.redis)
+        return;
+    const room = dalmutiRooms[roomId];
+    if (room) {
+        try {
+            await redisClient_1.redis.set(`dalmuti_room:${roomId}`, JSON.stringify(room), 'EX', 86400); // 24h TTL
+        }
+        catch (err) {
+            console.error(`Error saving Dalmuti room ${roomId} to Redis:`, err);
+        }
+    }
+}
+async function loadFromRedis(roomId) {
+    if (!redisClient_1.redis)
+        return false;
+    try {
+        const data = await redisClient_1.redis.get(`dalmuti_room:${roomId}`);
+        if (data) {
+            dalmutiRooms[roomId] = JSON.parse(data);
+            return true;
+        }
+    }
+    catch (err) {
+        console.error(`Error loading Dalmuti room ${roomId} from Redis:`, err);
+    }
+    return false;
+}
+function remapPlayerId(room, oldId, newId) {
+    if (room.hostId === oldId)
+        room.hostId = newId;
+    if (room.players[oldId]) {
+        const player = room.players[oldId];
+        player.id = newId;
+        room.players[newId] = player;
+        delete room.players[oldId];
+    }
+    room.playerOrder = room.playerOrder.map(id => id === oldId ? newId : id);
+    room.passedPlayers = room.passedPlayers.map(id => id === oldId ? newId : id);
+    if (room.finishOrder) {
+        room.finishOrder = room.finishOrder.map(id => id === oldId ? newId : id);
+    }
+}
 function createRoom(hostId) {
     const roomId = generateRoomId();
     const newRoom = {
@@ -41,6 +87,16 @@ function joinRoom(roomId, playerId, playerName) {
     const room = dalmutiRooms[roomId];
     if (!room)
         return false;
+    // Check if player with same name already exists (reconnection)
+    const existingPlayer = Object.values(room.players).find(p => p.name === playerName);
+    if (existingPlayer) {
+        const oldId = existingPlayer.id;
+        if (oldId !== playerId) {
+            remapPlayerId(room, oldId, playerId);
+        }
+        existingPlayer.isConnected = true;
+        return true;
+    }
     if (room.phase !== 'LOBBY' && !room.players[playerId])
         return false; // Cannot join new if game started
     if (Object.keys(room.players).length >= 8 && !room.players[playerId])

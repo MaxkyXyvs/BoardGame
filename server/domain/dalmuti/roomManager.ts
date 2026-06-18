@@ -1,6 +1,51 @@
 import { DalmutiGameState, DalmutiPlayer, Card } from './types';
+import { redis } from '../../infrastructure/redisClient';
 
 const dalmutiRooms: Record<string, DalmutiGameState> = {};
+
+export async function saveToRedis(roomId: string): Promise<void> {
+  if (!redis) return;
+  const room = dalmutiRooms[roomId];
+  if (room) {
+    try {
+      await redis.set(`dalmuti_room:${roomId}`, JSON.stringify(room), 'EX', 86400); // 24h TTL
+    } catch (err) {
+      console.error(`Error saving Dalmuti room ${roomId} to Redis:`, err);
+    }
+  }
+}
+
+export async function loadFromRedis(roomId: string): Promise<boolean> {
+  if (!redis) return false;
+  try {
+    const data = await redis.get(`dalmuti_room:${roomId}`);
+    if (data) {
+      dalmutiRooms[roomId] = JSON.parse(data);
+      return true;
+    }
+  } catch (err) {
+    console.error(`Error loading Dalmuti room ${roomId} from Redis:`, err);
+  }
+  return false;
+}
+
+function remapPlayerId(room: DalmutiGameState, oldId: string, newId: string) {
+  if (room.hostId === oldId) room.hostId = newId;
+
+  if (room.players[oldId]) {
+    const player = room.players[oldId];
+    player.id = newId;
+    room.players[newId] = player;
+    delete room.players[oldId];
+  }
+
+  room.playerOrder = room.playerOrder.map(id => id === oldId ? newId : id);
+  room.passedPlayers = room.passedPlayers.map(id => id === oldId ? newId : id);
+  if (room.finishOrder) {
+    room.finishOrder = room.finishOrder.map(id => id === oldId ? newId : id);
+  }
+}
+
 
 export function createRoom(hostId: string): DalmutiGameState {
   const roomId = generateRoomId();
@@ -37,6 +82,18 @@ export function getRoom(roomId: string): DalmutiGameState | undefined {
 export function joinRoom(roomId: string, playerId: string, playerName: string): boolean {
   const room = dalmutiRooms[roomId];
   if (!room) return false;
+
+  // Check if player with same name already exists (reconnection)
+  const existingPlayer = Object.values(room.players).find(p => p.name === playerName);
+  if (existingPlayer) {
+    const oldId = existingPlayer.id;
+    if (oldId !== playerId) {
+      remapPlayerId(room, oldId, playerId);
+    }
+    existingPlayer.isConnected = true;
+    return true;
+  }
+
   if (room.phase !== 'LOBBY' && !room.players[playerId]) return false; // Cannot join new if game started
   if (Object.keys(room.players).length >= 8 && !room.players[playerId]) return false; // Max 8 players
 

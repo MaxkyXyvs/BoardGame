@@ -19,6 +19,7 @@ export function broadcastRoomUpdate(io: Server, room: GameRoom | EKGameState | D
   if ('gameType' in room) {
     if (room.gameType === 'exploding_kittens') {
       const ekRoom = room as EKGameState;
+      ekRoomManager.saveToRedis(ekRoom.id).catch(err => console.error('Redis save error (EK):', err));
       for (const socketId of Object.keys(ekRoom.players)) {
         const filteredState = ekRoomManager.filterStateForPlayer(ekRoom, socketId);
         io.to(socketId).emit('room_update', filteredState);
@@ -52,6 +53,7 @@ export function broadcastRoomUpdate(io: Server, room: GameRoom | EKGameState | D
       }
     } else if (room.gameType === 'dalmuti') {
       const dalmutiRoom = room as DalmutiGameState;
+      dalmutiRoomManager.saveToRedis(dalmutiRoom.id).catch(err => console.error('Redis save error (Dalmuti):', err));
       for (const socketId of Object.keys(dalmutiRoom.players)) {
         const filteredState = dalmutiRoomManager.filterStateForPlayer(dalmutiRoom, socketId);
         io.to(socketId).emit('room_update', filteredState);
@@ -87,6 +89,7 @@ export function broadcastRoomUpdate(io: Server, room: GameRoom | EKGameState | D
       }
     } else if (room.gameType === 'tienlen') {
       const tienlenRoom = room as TienLenGameState;
+      tienlenRoomManager.saveToRedis(tienlenRoom.id).catch(err => console.error('Redis save error (TienLen):', err));
       for (const socketId of Object.keys(tienlenRoom.players)) {
         const filteredState = tienlenRoomManager.filterStateForPlayer(tienlenRoom, socketId);
         io.to(socketId).emit('room_update', filteredState);
@@ -119,6 +122,7 @@ export function broadcastRoomUpdate(io: Server, room: GameRoom | EKGameState | D
     }
   } else {
     const wwRoom = room as GameRoom;
+    wwRoomManager.saveToRedis(wwRoom.id).catch(err => console.error('Redis save error (WW):', err));
     for (const socketId of Object.keys(wwRoom.players)) {
       const filteredState = wwFilterState(wwRoom, socketId);
       io.to(socketId).emit('room_update', filteredState);
@@ -127,6 +131,7 @@ export function broadcastRoomUpdate(io: Server, room: GameRoom | EKGameState | D
     io.to(wwRoom.hostId).emit('room_update', hostState);
   }
 }
+
 
 export function registerSocketHandlers(io: Server, socket: Socket) {
   // 1. Create Room (Host)
@@ -157,7 +162,7 @@ export function registerSocketHandlers(io: Server, socket: Socket) {
   });
 
   // 2. Join Room (Player)
-  socket.on('join_room', ({ roomId, name }: { roomId: string; name: string }) => {
+  socket.on('join_room', async ({ roomId, name }: { roomId: string; name: string }) => {
     const formattedId = roomId.toUpperCase();
     let room: any = wwRoomManager.getRoom(formattedId);
     let gameType = 'werewolf';
@@ -173,6 +178,36 @@ export function registerSocketHandlers(io: Server, socket: Socket) {
     if (!room) {
       room = tienlenRoomManager.getRoom(formattedId);
       if (room) gameType = 'tienlen';
+    }
+
+    // Try loading from Redis if not found in RAM
+    if (!room) {
+      const wwRestored = await wwRoomManager.loadFromRedis(formattedId);
+      if (wwRestored) {
+        room = wwRoomManager.getRoom(formattedId);
+        gameType = 'werewolf';
+      }
+    }
+    if (!room) {
+      const ekRestored = await ekRoomManager.loadFromRedis(formattedId);
+      if (ekRestored) {
+        room = ekRoomManager.getRoom(formattedId);
+        gameType = 'exploding_kittens';
+      }
+    }
+    if (!room) {
+      const dalmutiRestored = await dalmutiRoomManager.loadFromRedis(formattedId);
+      if (dalmutiRestored) {
+        room = dalmutiRoomManager.getRoom(formattedId);
+        gameType = 'dalmuti';
+      }
+    }
+    if (!room) {
+      const tienlenRestored = await tienlenRoomManager.loadFromRedis(formattedId);
+      if (tienlenRestored) {
+        room = tienlenRoomManager.getRoom(formattedId);
+        gameType = 'tienlen';
+      }
     }
     
     console.log(`[join_room] socket=${socket.id}, roomId=${formattedId}, name=${name}, roomExists=${!!room}, gameType=${gameType}`);

@@ -1,12 +1,66 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.saveToRedis = saveToRedis;
+exports.loadFromRedis = loadFromRedis;
 exports.createRoom = createRoom;
 exports.getRoom = getRoom;
 exports.joinRoom = joinRoom;
 exports.leaveRoom = leaveRoom;
 exports.filterStateForPlayer = filterStateForPlayer;
+const redisClient_1 = require("../../infrastructure/redisClient");
 // In-memory store for Exploding Kittens rooms
 const ekRooms = {};
+async function saveToRedis(roomId) {
+    if (!redisClient_1.redis)
+        return;
+    const room = ekRooms[roomId];
+    if (room) {
+        try {
+            await redisClient_1.redis.set(`ek_room:${roomId}`, JSON.stringify(room), 'EX', 86400); // 24h TTL
+        }
+        catch (err) {
+            console.error(`Error saving Exploding Kittens room ${roomId} to Redis:`, err);
+        }
+    }
+}
+async function loadFromRedis(roomId) {
+    if (!redisClient_1.redis)
+        return false;
+    try {
+        const data = await redisClient_1.redis.get(`ek_room:${roomId}`);
+        if (data) {
+            ekRooms[roomId] = JSON.parse(data);
+            return true;
+        }
+    }
+    catch (err) {
+        console.error(`Error loading Exploding Kittens room ${roomId} from Redis:`, err);
+    }
+    return false;
+}
+function remapPlayerId(room, oldId, newId) {
+    if (room.hostId === oldId)
+        room.hostId = newId;
+    if (room.defusingPlayerId === oldId)
+        room.defusingPlayerId = newId;
+    if (room.favorTargetId === oldId)
+        room.favorTargetId = newId;
+    if (room.favorRequesterId === oldId)
+        room.favorRequesterId = newId;
+    if (room.pendingAction && room.pendingAction.playerId === oldId) {
+        room.pendingAction.playerId = newId;
+    }
+    if (room.pendingAction && room.pendingAction.targetId === oldId) {
+        room.pendingAction.targetId = newId;
+    }
+    if (room.players[oldId]) {
+        const player = room.players[oldId];
+        player.id = newId;
+        room.players[newId] = player;
+        delete room.players[oldId];
+    }
+    room.playerOrder = room.playerOrder.map(id => id === oldId ? newId : id);
+}
 function createRoom(hostId) {
     const roomId = generateRoomId();
     const newRoom = {
@@ -40,6 +94,17 @@ function joinRoom(roomId, playerId, playerName) {
     const room = ekRooms[roomId];
     if (!room)
         return false;
+    // Check if player with same name already exists (reconnection)
+    const existingPlayer = Object.values(room.players).find(p => p.name === playerName);
+    if (existingPlayer) {
+        const oldId = existingPlayer.id;
+        if (oldId !== playerId) {
+            remapPlayerId(room, oldId, playerId);
+        }
+        existingPlayer.isConnected = true;
+        room.logs.push(`${playerName} เชื่อมต่อใหม่สำเร็จ`);
+        return true;
+    }
     if (room.phase !== 'LOBBY')
         return false; // Cannot join if game started
     if (Object.keys(room.players).length >= 5)

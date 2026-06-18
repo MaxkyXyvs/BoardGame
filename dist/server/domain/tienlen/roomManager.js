@@ -1,12 +1,64 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.saveToRedis = saveToRedis;
+exports.loadFromRedis = loadFromRedis;
 exports.createRoom = createRoom;
 exports.getRoom = getRoom;
 exports.joinRoom = joinRoom;
 exports.leaveRoom = leaveRoom;
 exports.resetRoom = resetRoom;
 exports.filterStateForPlayer = filterStateForPlayer;
+const redisClient_1 = require("../../infrastructure/redisClient");
 const rooms = {};
+async function saveToRedis(roomId) {
+    if (!redisClient_1.redis)
+        return;
+    const room = rooms[roomId];
+    if (room) {
+        try {
+            await redisClient_1.redis.set(`tienlen_room:${roomId}`, JSON.stringify(room), 'EX', 86400); // 24h TTL
+        }
+        catch (err) {
+            console.error(`Error saving Tien Len room ${roomId} to Redis:`, err);
+        }
+    }
+}
+async function loadFromRedis(roomId) {
+    if (!redisClient_1.redis)
+        return false;
+    try {
+        const data = await redisClient_1.redis.get(`tienlen_room:${roomId}`);
+        if (data) {
+            rooms[roomId] = JSON.parse(data);
+            return true;
+        }
+    }
+    catch (err) {
+        console.error(`Error loading Tien Len room ${roomId} from Redis:`, err);
+    }
+    return false;
+}
+function remapPlayerId(room, oldId, newId) {
+    if (room.hostId === oldId)
+        room.hostId = newId;
+    if (room.previousWinnerId === oldId)
+        room.previousWinnerId = newId;
+    if (room.collusionTriggeredBy === oldId)
+        room.collusionTriggeredBy = newId;
+    if (room.instantWinWinnerId === oldId)
+        room.instantWinWinnerId = newId;
+    if (room.players[oldId]) {
+        const player = room.players[oldId];
+        player.id = newId;
+        room.players[newId] = player;
+        delete room.players[oldId];
+    }
+    room.playerOrder = room.playerOrder.map(id => id === oldId ? newId : id);
+    room.passedPlayers = room.passedPlayers.map(id => id === oldId ? newId : id);
+    if (room.pile && room.pile.playerId === oldId) {
+        room.pile.playerId = newId;
+    }
+}
 function createRoom(hostId) {
     const roomId = generateRoomId();
     const newRoom = {
@@ -37,6 +89,17 @@ function joinRoom(roomId, playerId, playerName) {
     const room = rooms[roomId];
     if (!room)
         return false;
+    // Check if player with same name already exists (reconnection)
+    const existingPlayer = Object.values(room.players).find(p => p.name === playerName);
+    if (existingPlayer) {
+        const oldId = existingPlayer.id;
+        if (oldId !== playerId) {
+            remapPlayerId(room, oldId, playerId);
+        }
+        existingPlayer.isConnected = true;
+        room.logs.push(`${playerName} เชื่อมต่อใหม่สำเร็จ`);
+        return true;
+    }
     // Cannot join if game is playing and they are not already in it (reconnection check)
     if (room.phase !== 'LOBBY' && !room.players[playerId])
         return false;
