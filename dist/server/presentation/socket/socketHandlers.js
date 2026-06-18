@@ -712,11 +712,7 @@ function registerSocketHandlers(io, socket) {
             }
         }
     });
-    // 13. Emoji Reaction Listener
-    socket.on('send_reaction', ({ roomId, reaction }) => {
-        io.to(roomId.toUpperCase()).emit('player_reaction', { playerId: socket.id, reaction });
-    });
-    // 14. Handle Disconnection & Host Migration
+    // 13. Handle Disconnection & Host Migration
     socket.on('disconnect', () => {
         const socketId = socket.id;
         console.log(`[disconnect] socketId=${socketId}`);

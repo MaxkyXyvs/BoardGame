@@ -20,7 +20,6 @@ export default function DalmutiGameClient({ roomId }: { roomId: string }) {
   const [selectedCardIds, setSelectedCardIds] = useState<string[]>([]);
   const [showGallery, setShowGallery] = useState(false);
   const [isConnected, setIsConnected] = useState(true);
-  const [activeReactions, setActiveReactions] = useState<Record<string, string>>({});
   const prevStateRef = React.useRef<any>(null);
 
   useEffect(() => {
@@ -151,28 +150,12 @@ export default function DalmutiGameClient({ roomId }: { roomId: string }) {
       alert(msg);
     });
 
-    const handleReaction = ({ playerId: senderId, reaction }: { playerId: string; reaction: string }) => {
-      setActiveReactions(prev => ({ ...prev, [senderId]: reaction }));
-      setTimeout(() => {
-        setActiveReactions(prev => {
-          const next = { ...prev };
-          if (next[senderId] === reaction) {
-            delete next[senderId];
-          }
-          return next;
-        });
-      }, 2000);
-    };
-
-    socket.on('player_reaction', handleReaction);
-
     return () => {
       socket.off('connect', handleConnect);
       socket.off('disconnect', handleDisconnect);
       socket.off('room_update');
       socket.off('join_error');
       socket.off('game_error');
-      socket.off('player_reaction', handleReaction);
       sounds.stop('dalmutiBGM');
     };
   }, [roomId, router]);
@@ -239,23 +222,6 @@ export default function DalmutiGameClient({ roomId }: { roomId: string }) {
           </div>
         </div>
 
-        {/* Emoji Reaction Bar */}
-        <div className="flex justify-center w-full">
-          <div className="flex gap-1 bg-[#1a1200] border border-[#f0c040]/20 rounded-full px-2.5 py-1 z-10">
-            {['👍', '👎', '😂', '😮', '😡', '💀', '💣'].map(emoji => (
-              <button
-                key={emoji}
-                onClick={() => {
-                  sounds.play('click');
-                  getSocket().emit('send_reaction', { roomId, reaction: emoji });
-                }}
-                className="hover:scale-125 transition text-base active:scale-95 px-1.5"
-              >
-                {emoji}
-              </button>
-            ))}
-          </div>
-        </div>
 
         <div className="w-full bg-[#1a1200]/80 border border-[#f0c040]/20 rounded-2xl p-5">
           {/* Social Seating Rules Reminder */}
@@ -285,7 +251,6 @@ export default function DalmutiGameClient({ roomId }: { roomId: string }) {
               <div key={p.id} className="flex justify-between items-center bg-[#0f0a00] border border-[#f0c040]/10 rounded-xl p-3">
                 <span className={`text-sm font-bold flex items-center gap-1.5 ${p.id === playerId ? 'text-[#f0c040]' : 'text-white'}`}>
                   <span>{p.name}</span>
-                  {activeReactions[p.id] && <span className="text-lg animate-bounce ml-1">{activeReactions[p.id]}</span>}
                 </span>
                 {p.id === gameState.hostId && (
                   <span className="text-[10px] bg-[#f0c040]/20 text-[#f0c040] border border-[#f0c040]/30 px-2 py-0.5 rounded">
@@ -351,44 +316,10 @@ export default function DalmutiGameClient({ roomId }: { roomId: string }) {
             <HierarchyBanner
               gameState={gameState}
               playerId={playerId}
-              activeReactions={activeReactions}
             />
           </div>
 
-          {/* Emoji Reaction Bar */}
-          <div className="flex justify-center shrink-0 my-0.5">
-            <div className="flex gap-1 bg-[#1a1200]/80 backdrop-blur-sm border border-[#f0c040]/20 rounded-full px-2.5 py-1 z-10">
-              {['👍', '👎', '😂', '😮', '😡', '💀', '💣'].map(emoji => (
-                <button
-                  key={emoji}
-                  onClick={() => {
-                    sounds.play('click');
-                    getSocket().emit('send_reaction', { roomId, reaction: emoji });
-                  }}
-                  className="hover:scale-125 transition text-base active:scale-95 px-1.5"
-                >
-                  {emoji}
-                </button>
-              ))}
-            </div>
-          </div>
 
-          {/* Bot Thinking Pulsing Status Banner */}
-          {(() => {
-            const curId = gameState.playerOrder[gameState.currentPlayerIndex];
-            const isBot = curId?.startsWith('bot_');
-            const hasFinished = gameState.players[curId]?.hasFinishedRound;
-            if (isBot && gameState.phase === 'PLAYING' && !hasFinished) {
-              return (
-                <div className="text-center shrink-0 my-1 animate-pulse">
-                  <span className="bg-[#1a1200]/80 border border-[#f0c040]/30 text-[#f0c040] text-xs px-3 py-1.5 rounded-full font-bold shadow-[0_0_15px_rgba(240,192,64,0.15)]">
-                    🤖 {gameState.players[curId]?.name || 'บอท'} กำลังคิด...
-                  </span>
-                </div>
-              );
-            }
-            return null;
-          })()}
 
           {/* ── MIDDLE: Play Area ── */}
           <div className="flex-1 flex flex-row gap-2 min-h-0">
@@ -497,12 +428,6 @@ export default function DalmutiGameClient({ roomId }: { roomId: string }) {
       )}
 
       {showGallery && <DalmutiGallery onClose={() => setShowGallery(false)} />}
-
-      {activeReactions[playerId] && (
-        <div className="fixed bottom-36 left-1/2 -translate-x-1/2 text-4xl animate-bounce pointer-events-none z-50 drop-shadow-[0_6px_10px_rgba(0,0,0,0.6)]">
-          {activeReactions[playerId]}
-        </div>
-      )}
 
       {!isConnected && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center animate-in fade-in duration-200">

@@ -34,8 +34,12 @@ export default function PlayArea({ gameState, playerId, isMyTurn, selectedCount,
       <div className="shrink-0 flex items-center justify-center pt-1.5 pb-0.5 px-3 z-10">
         <div className="flex items-center gap-2 bg-[#0f0a00]/60 border border-[#f0c040]/20 rounded-lg px-3 py-1">
           <span className="text-[#f0c040]/60 text-[9px] font-mono tracking-widest uppercase shrink-0">เทิร์น:</span>
-          <h3 className={`font-black text-xs truncate max-w-[110px] ${currentTurnPlayer === playerId ? 'text-[#f0c040] animate-pulse' : 'text-white'}`}>
-            {currentTurnPlayer === playerId ? '✨ คุณ!' : gameState.players[currentTurnPlayer]?.name}
+          <h3 className={`font-black text-xs truncate max-w-[180px] ${currentTurnPlayer === playerId ? 'text-[#f0c040] animate-pulse' : 'text-white'}`}>
+            {currentTurnPlayer === playerId ? '✨ คุณ!' : (
+              currentTurnPlayer?.startsWith('bot_')
+                ? `🤖 ${gameState.players[currentTurnPlayer]?.name || 'บอท'} (กำลังคิด...)`
+                : gameState.players[currentTurnPlayer]?.name
+            )}
           </h3>
         </div>
       </div>

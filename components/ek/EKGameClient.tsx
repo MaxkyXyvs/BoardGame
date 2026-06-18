@@ -20,7 +20,6 @@ export default function EKGameClient({ roomId }: { roomId: string }) {
   const [showGallery, setShowGallery] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
   const [isConnected, setIsConnected] = useState(true);
-  const [activeReactions, setActiveReactions] = useState<Record<string, string>>({});
   const prevStateRef = React.useRef<any>(null);
 
   const copyRoomId = () => {
@@ -118,28 +117,12 @@ export default function EKGameClient({ roomId }: { roomId: string }) {
       alert(msg);
     });
 
-    const handleReaction = ({ playerId: senderId, reaction }: { playerId: string; reaction: string }) => {
-      setActiveReactions(prev => ({ ...prev, [senderId]: reaction }));
-      setTimeout(() => {
-        setActiveReactions(prev => {
-          const next = { ...prev };
-          if (next[senderId] === reaction) {
-            delete next[senderId];
-          }
-          return next;
-        });
-      }, 2000);
-    };
 
-    socket.on('player_reaction', handleReaction);
-
-    sounds.play('ekBGM');
 
     return () => {
       socket.off('connect', handleConnect);
       socket.off('disconnect', handleDisconnect);
       socket.off('room_update');
-      socket.off('player_reaction', handleReaction);
       sounds.stop('ekBGM');
     };
   }, [roomId, router]);
@@ -245,23 +228,6 @@ export default function EKGameClient({ roomId }: { roomId: string }) {
             </div>
           </div>
 
-          {/* Emoji Reaction Bar */}
-          <div className="flex justify-center w-full">
-            <div className="flex gap-1 bg-rose-950/40 backdrop-blur-sm border border-rose-900/30 rounded-full px-2.5 py-1 z-10">
-              {['👍', '👎', '😂', '😮', '😡', '💀', '💣'].map(emoji => (
-                <button
-                  key={emoji}
-                  onClick={() => {
-                    sounds.play('click');
-                    getSocket().emit('send_reaction', { roomId, reaction: emoji });
-                  }}
-                  className="hover:scale-125 transition text-base active:scale-95 px-1.5"
-                >
-                  {emoji}
-                </button>
-              ))}
-            </div>
-          </div>
 
           {/* Player list + actions */}
           <div className="w-full bg-[#160303]/80 border border-rose-900/30 rounded-2xl p-5 shadow-2xl">
@@ -289,7 +255,6 @@ export default function EKGameClient({ roomId }: { roomId: string }) {
                   <span className={`text-sm font-bold flex items-center gap-1.5 ${p.id === playerId ? 'text-amber-400' : 'text-slate-200'}`}>
                     <span>{p.id.startsWith('bot_') ? '🤖 ' : '🐱 '}{p.name}</span>
                     {p.id === gameState.hostId && <span className="text-[10px] bg-amber-500/20 border border-amber-500/30 text-amber-400 px-1.5 py-0.5 rounded font-bold">👑 โฮสต์</span>}
-                    {activeReactions[p.id] && <span className="text-lg animate-bounce ml-1">{activeReactions[p.id]}</span>}
                   </span>
                   {isHost && p.id !== playerId && (
                     <button
@@ -402,23 +367,6 @@ export default function EKGameClient({ roomId }: { roomId: string }) {
       ) : (
         <div className="flex flex-col w-full h-full relative gap-[4px] p-[6px] pb-0 lg:gap-2 lg:p-3 lg:pb-0">
 
-          {/* Emoji Reaction Bar */}
-          <div className="flex justify-center shrink-0 my-0.5">
-            <div className="flex gap-1 bg-rose-950/40 backdrop-blur-sm border border-rose-900/30 rounded-full px-2.5 py-1 z-10">
-              {['👍', '👎', '😂', '😮', '😡', '💀', '💣'].map(emoji => (
-                <button
-                  key={emoji}
-                  onClick={() => {
-                    sounds.play('click');
-                    getSocket().emit('send_reaction', { roomId, reaction: emoji });
-                  }}
-                  className="hover:scale-125 transition text-base active:scale-95 px-1.5"
-                >
-                  {emoji}
-                </button>
-              ))}
-            </div>
-          </div>
 
           {/* ── TOP BAR ── */}
           <div className="flex items-center justify-between gap-2 shrink-0 border-b border-rose-900/20 pb-2">
@@ -478,11 +426,7 @@ export default function EKGameClient({ roomId }: { roomId: string }) {
                       >
                         {opp.id.startsWith('bot_') ? '🤖' : opp.isAlive ? '🐱' : '💀'}
                         {gameState.hostId === opp.id && <span className="absolute -top-1.5 -right-1 text-xs">👑</span>}
-                        {activeReactions[opp.id] && (
-                          <div className="absolute -top-7 left-1/2 -translate-x-1/2 text-2xl animate-bounce pointer-events-none z-30 drop-shadow-[0_4px_6px_rgba(0,0,0,0.4)]">
-                            {activeReactions[opp.id]}
-                          </div>
-                        )}
+
                       </div>
                       <p className={`font-bold truncate text-center leading-tight ${isSelected ? 'text-emerald-400' : isCurrentTurn ? 'text-amber-400' : 'text-rose-200/70'}`} style={{ fontSize: 'clamp(8px,1.8vw,11px)', maxWidth: '56px' }}>{opp.name}</p>
                       <p className={`font-mono px-1.5 py-0.5 rounded-md border font-bold ${opp.isAlive ? 'bg-rose-950/30 border-rose-900/40 text-rose-300/70' : 'bg-black/30 border-rose-950/30 text-rose-900/60'}`} style={{ fontSize: '8px' }}>
@@ -495,21 +439,7 @@ export default function EKGameClient({ roomId }: { roomId: string }) {
             </div>
           </div>
 
-          {/* Bot Thinking Pulsing Status Banner */}
-          {(() => {
-            const curId = gameState.playerOrder[gameState.currentPlayerIndex];
-            const isBot = curId?.startsWith('bot_');
-            if (isBot && gameState.phase === 'PLAYING') {
-              return (
-                <div className="text-center shrink-0 my-1 animate-pulse">
-                  <span className="bg-[#1e0808]/80 border border-amber-500/30 text-amber-400 text-xs px-3 py-1.5 rounded-full font-bold shadow-[0_0_15px_rgba(245,158,11,0.2)]">
-                    🤖 {gameState.players[curId]?.name || 'บอท'} กำลังคิด...
-                  </span>
-                </div>
-              );
-            }
-            return null;
-          })()}
+
 
           {/* ── DECK + DISCARD ── */}
           <div className="shrink-0 flex justify-center items-center gap-4">
@@ -559,29 +489,31 @@ export default function EKGameClient({ roomId }: { roomId: string }) {
             )}
 
             {(!amIDead && me) && (
-              <div className={`shrink-0 px-2 flex justify-between gap-2 z-10 items-center transition-all duration-200 ${
-                (isMyTurn && gameState.phase === 'PLAYING') || (gameState.phase === 'WAITING_FOR_NOPE' && me.hand.some((c: any) => c.type === 'NOPE'))
-                  ? 'opacity-100 mb-2 mt-1' : 'h-0 opacity-0 pointer-events-none mb-0'}`}
-                style={{ height: (isMyTurn && gameState.phase === 'PLAYING') || (gameState.phase === 'WAITING_FOR_NOPE' && me.hand.some((c: any) => c.type === 'NOPE')) ? 'calc(44px + env(safe-area-inset-bottom, 4px))' : '0px' }}
+              <div className="shrink-0 px-2 flex justify-between gap-2 z-10 items-center mb-2 mt-1"
+                style={{ height: 'calc(44px + env(safe-area-inset-bottom, 4px))' }}
               >
-                {gameState.phase === 'WAITING_FOR_NOPE' && me.hand.some((c: any) => c.type === 'NOPE') && (
-                  <button onClick={() => { const n = me.hand.find((c:any)=>c.type==='NOPE'); if(n) handleNope(n.id); }}
-                    className="w-full bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-black rounded-xl transition animate-pulse shadow-lg shadow-rose-900/60 text-xs lg:text-sm py-3 min-h-[44px]">
-                    🛑 NOPE! (ขัดขวาง)
-                  </button>
-                )}
-                {isMyTurn && gameState.phase === 'PLAYING' && (
+                {((isMyTurn && gameState.phase === 'PLAYING') || (gameState.phase === 'WAITING_FOR_NOPE' && me.hand.some((c: any) => c.type === 'NOPE'))) ? (
                   <>
-                    <button onClick={handlePlayCards} disabled={selectedCards.length === 0 || !canPlaySelected}
-                      className="flex-1 bg-rose-700/80 hover:bg-rose-600 active:scale-95 disabled:bg-rose-950/30 disabled:text-rose-900/50 border border-rose-600/50 disabled:border-rose-950/30 text-white font-bold rounded-xl transition shadow-[0_0_12px_rgba(244,63,94,0.25)] disabled:shadow-none text-xs lg:text-sm py-3 min-h-[44px]">
-                      {selectedCards.length > 0 && selectedRequiresTarget && !targetId ? '🎯 เลือกเป้าผู้เล่น' : `เล่นการ์ด (${selectedCards.length})`}
-                    </button>
-                    <button onClick={handleDrawCard}
-                      className="flex-1 bg-amber-600 hover:bg-amber-500 active:scale-95 text-black font-black rounded-xl border border-amber-500/60 shadow-[0_0_12px_rgba(245,158,11,0.3)] transition text-xs lg:text-sm py-3 min-h-[44px]">
-                      🎴 จั่วการ์ด (จบเทิร์น)
-                    </button>
+                    {gameState.phase === 'WAITING_FOR_NOPE' && me.hand.some((c: any) => c.type === 'NOPE') && (
+                      <button onClick={() => { const n = me.hand.find((c:any)=>c.type==='NOPE'); if(n) handleNope(n.id); }}
+                        className="w-full bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-black rounded-xl transition animate-pulse shadow-lg shadow-rose-900/60 text-xs lg:text-sm py-3 min-h-[44px]">
+                        🛑 NOPE! (ขัดขวาง)
+                      </button>
+                    )}
+                    {isMyTurn && gameState.phase === 'PLAYING' && (
+                      <>
+                        <button onClick={handlePlayCards} disabled={selectedCards.length === 0 || !canPlaySelected}
+                          className="flex-1 bg-rose-700/80 hover:bg-rose-600 active:scale-95 disabled:bg-rose-950/30 disabled:text-rose-900/50 border border-rose-600/50 disabled:border-rose-950/30 text-white font-bold rounded-xl transition shadow-[0_0_12px_rgba(244,63,94,0.25)] disabled:shadow-none text-xs lg:text-sm py-3 min-h-[44px]">
+                          {selectedCards.length > 0 && selectedRequiresTarget && !targetId ? '🎯 เลือกเป้าผู้เล่น' : `เล่นการ์ด (${selectedCards.length})`}
+                        </button>
+                        <button onClick={handleDrawCard}
+                          className="flex-1 bg-amber-600 hover:bg-amber-500 active:scale-95 text-black font-black rounded-xl border border-amber-500/60 shadow-[0_0_12px_rgba(245,158,11,0.3)] transition text-xs lg:text-sm py-3 min-h-[44px]">
+                          🎴 จั่วการ์ด (จบเทิร์น)
+                        </button>
+                      </>
+                    )}
                   </>
-                )}
+                ) : null}
               </div>
             )}
           </div>
@@ -698,12 +630,6 @@ export default function EKGameClient({ roomId }: { roomId: string }) {
         </div>
       )}
       {showGallery && <EKGallery onClose={() => setShowGallery(false)} />}
-
-      {activeReactions[playerId] && (
-        <div className="fixed bottom-36 left-1/2 -translate-x-1/2 text-4xl animate-bounce pointer-events-none z-50 drop-shadow-[0_6px_10px_rgba(0,0,0,0.6)]">
-          {activeReactions[playerId]}
-        </div>
-      )}
 
       {!isConnected && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center animate-in fade-in duration-200">
