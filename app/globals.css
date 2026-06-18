@@ -1,0 +1,422 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 240 25% 4%;
+    --foreground: 0 0% 98%;
+    --card: 240 16% 9%;
+    --card-foreground: 0 0% 98%;
+    /* Card sizing tokens used by components; can be overridden by LandscapeGuard for mobile rotated layouts */
+    --card-min: 54px;
+    --card-vw: 10vw;
+    --card-max: 88px;
+    --card-overlap: -16px;
+    --card-lift: -16px;
+
+    --playcard-min: 70px;
+    --playcard-vw: 16vw;
+    --playcard-max: 120px;
+    --playcard-overlap: -24px;
+    --popover: 240 25% 4%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 346 87% 43%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 217 91% 60%;
+    --secondary-foreground: 0 0% 100%;
+    --accent: 38 92% 50%;
+    --accent-foreground: 0 0% 100%;
+    --muted: 240 10% 16%;
+    --muted-foreground: 240 5% 65%;
+    --border: 240 10% 16%;
+    --radius: 0.75rem;
+  }
+}
+
+body {
+  background-color: #0b0c10;
+  color: #f1f5f9;
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(225, 29, 72, 0.05) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(59, 130, 246, 0.05) 0px, transparent 50%),
+    radial-gradient(at 50% 100%, rgba(147, 51, 234, 0.04) 0px, transparent 50%);
+  /* Prevent Safari iOS from zooming on input focus */
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Custom Scrollbar for premium feel */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.3);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(225, 29, 72, 0.2);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(225, 29, 72, 0.5);
+}
+
+/* Custom glow utility */
+.glow-red {
+  box-shadow: 0 0 15px rgba(225, 29, 72, 0.25);
+  border-color: rgba(225, 29, 72, 0.4);
+}
+
+.glow-blue {
+  box-shadow: 0 0 15px rgba(59, 130, 246, 0.25);
+  border-color: rgba(59, 130, 246, 0.4);
+}
+
+.glow-purple {
+  box-shadow: 0 0 15px rgba(147, 51, 234, 0.25);
+  border-color: rgba(147, 51, 234, 0.4);
+}
+
+.glass-panel {
+  background: rgba(15, 17, 26, 0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.glass-panel-hover:hover {
+  background: rgba(20, 22, 33, 0.85);
+  border-color: rgba(255, 255, 255, 0.1);
+  transform: translateY(-2px);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Pulsing red overlay for night mode */
+@keyframes pulse-slow {
+  0%, 100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 0.05;
+  }
+}
+
+.animate-pulse-slow {
+  animation: pulse-slow 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@layer utilities {
+  .perspective-1000 {
+    perspective: 1000px;
+  }
+  .preserve-3d {
+    transform-style: preserve-3d;
+  }
+  .backface-hidden {
+    backface-visibility: hidden;
+  }
+}
+
+/* Drop target visual for mobile: larger, dashed, touch-friendly */
+.drop-target {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+  min-height: 84px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 2px dashed rgba(240,192,64,0.14);
+  background: rgba(240,192,64,0.03);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.45), 0 0 14px rgba(240,192,64,0.04) inset;
+  color: rgba(240,192,64,0.9);
+  touch-action: manipulation;
+}
+
+/* Small-screen adjustments: make cards and play-area smaller and touch-friendly */
+@media (max-width: 640px) {
+  :root {
+    --card-min: 36px;
+    --card-vw: 7.5vw;
+    --card-max: 48px;
+    /* remove horizontal overlap on small screens to avoid visual occlusion */
+    --card-overlap: 0px;
+    /* avoid lifting cards into the play area when selected */
+    --card-lift: 0px;
+
+    --playcard-min: 44px;
+    --playcard-vw: 9vw;
+    --playcard-max: 72px;
+    --playcard-overlap: 0px;
+    /* hand height used to reserve space in play area */
+    --hand-height: 140px;
+    --hand-height: 110px;
+  }
+
+  .drop-target {
+    min-width: 64px;
+    min-height: 96px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    border-width: 2.5px;
+  }
+}
+
+/* Hand wrapper fixed to bottom on small screens to avoid covering play area */
+.hand-wrapper {
+  width: 100%;
+}
+
+@media (max-width: 640px) {
+  .hand-wrapper {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: env(safe-area-inset-bottom, 8px);
+    padding: 6px 10px 10px;
+    background: linear-gradient(180deg, rgba(10,8,6,0.0), rgba(10,8,6,0.6));
+    backdrop-filter: blur(6px);
+    z-index: 10;
+    pointer-events: auto;
+    display: flex;
+    justify-content: center;
+  }
+}
+
+/* Pulse for drop target to draw attention on mobile */
+@keyframes dropPulse {
+  0% { box-shadow: 0 0 0 0 rgba(240,192,64,0.08); }
+  70% { box-shadow: 0 0 0 10px rgba(240,192,64,0.00); }
+  100% { box-shadow: 0 0 0 0 rgba(240,192,64,0.00); }
+}
+.drop-target.pulse {
+  animation: dropPulse 2s infinite;
+}
+
+/* Compact hand container to prevent overlap with play area */
+.hand-compact {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-height: 140px;
+}
+
+@media (max-width: 640px) {
+  .hand-compact { max-height: 110px; }
+}
+
+/* Force Noto Sans Lao for all elements when language is set to Lao */
+html[lang="lo"],
+html[lang="lo"] * {
+  font-family: var(--font-noto-lao), sans-serif !important;
+}
+
+/* ── Landscape Guard animations ───────────────────────────────────── */
+@keyframes rotateHint {
+  0%   { transform: rotate(0deg);  }
+  30%  { transform: rotate(0deg);  }
+  60%  { transform: rotate(-90deg); }
+  90%  { transform: rotate(-90deg); }
+  100% { transform: rotate(0deg);  }
+}
+
+@keyframes bounceRight {
+  0%, 100% { transform: translateX(0) translateY(-50%); opacity: 1; }
+  50%       { transform: translateX(4px) translateY(-50%); opacity: 0.6; }
+}
+
+/* ── Tien Len Sizing & Responsive variables ── */
+:root {
+  --tienlen-hand-height: 142px;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --tienlen-hand-height: 110px;
+  }
+}
+
+@media (max-height: 500px) and (max-width: 950px) {
+  :root {
+    --tienlen-hand-height: 100px;
+  }
+}
+
+.tienlen-hand-container {
+  height: var(--tienlen-hand-height);
+  overflow: hidden;
+}
+
+@media (min-width: 1024px) {
+  .tienlen-hand-container {
+    height: 195px;
+  }
+}
+.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 9999px; }
+
+/* Custom scrollbar used in game components */
+.custom-scrollbar::-webkit-scrollbar       { height: 4px; width: 4px; }
+@keyframes shimmer {
+  0%   { transform: translateX(-200%) skewX(-12deg); }
+  100% { transform: translateX(400%) skewX(-12deg); }
+}
+
+/* ── Dalmuti Sizing & Responsive variables ── */
+:root {
+  --dalmuti-card-min: 44px;
+  --dalmuti-card-vw: 12vw;
+  --dalmuti-card-max: 72px;
+
+  --dalmuti-playcard-min: 52px;
+  --dalmuti-playcard-vw: 10vw;
+  --dalmuti-playcard-max: 76px;
+
+  --dalmuti-hand-height: 148px;
+
+  --dalmuti-card-font-rank: clamp(11px, 2.2vw, 16px);
+  --dalmuti-card-font-name: clamp(6px, 1.3vw, 9px);
+  --dalmuti-playcard-font-rank: clamp(16px, 3.8vw, 26px);
+  --dalmuti-playcard-font-name: clamp(8px, 2vw, 12px);
+}
+
+@media (max-width: 640px) {
+  :root {
+    --dalmuti-card-min: 36px;
+    --dalmuti-card-vw: 9vw;
+    --dalmuti-card-max: 50px;
+
+    --dalmuti-playcard-min: 40px;
+    --dalmuti-playcard-vw: 8vw;
+    --dalmuti-playcard-max: 56px;
+
+    --dalmuti-hand-height: 105px;
+
+    --dalmuti-card-font-rank: clamp(10px, 2.2vw, 12px);
+    --dalmuti-card-font-name: clamp(6px, 1.3vw, 8px);
+    --dalmuti-playcard-font-rank: clamp(14px, 3.8vw, 18px);
+    --dalmuti-playcard-font-name: clamp(8px, 2vw, 10px);
+  }
+}
+
+/* Mobile landscape overrides */
+@media (max-height: 500px) and (max-width: 950px) {
+  :root {
+    --dalmuti-card-min: 44px;
+    --dalmuti-card-vw: 10vw;
+    --dalmuti-card-max: 60px;
+
+    --dalmuti-playcard-min: 44px;
+    --dalmuti-playcard-vw: 9vw;
+    --dalmuti-playcard-max: 60px;
+
+    --dalmuti-hand-height: 120px;
+
+    /* Tuned font sizes for mobile landscape to ensure clarity and avoid visual overflow */
+    --dalmuti-card-font-rank: 12px;
+    --dalmuti-card-font-name: 7px;
+    --dalmuti-playcard-font-rank: 14px;
+    --dalmuti-playcard-font-name: 8px;
+  }
+
+  .dalmuti-play-pile-container {
+    padding-top: 1.25rem !important;
+  }
+  .dalmuti-play-pile-wrapper,
+  .dalmuti-drop-target {
+    margin-top: 0.75rem !important;
+  }
+  
+  .drop-target {
+    min-width: 50px !important;
+    min-height: 75px !important;
+    padding: 4px 6px !important;
+  }
+  .drop-target span {
+    font-size: 10px !important;
+    line-height: 1.2 !important;
+  }
+
+  .dalmuti-player-chip {
+    width: clamp(38px, 9.5vw, 60px) !important;
+    padding-top: 1px !important;
+    padding-bottom: 1px !important;
+  }
+
+  .dalmuti-action-buttons {
+    padding-bottom: 0px !important;
+    margin-bottom: -5px !important;
+  }
+}
+
+/* Default landscape spacing for PC and large screens */
+@media (orientation: landscape) {
+  .dalmuti-play-pile-container {
+    padding-top: 2rem;
+  }
+  .dalmuti-play-pile-wrapper,
+  .dalmuti-drop-target {
+    margin-top: 1.5rem;
+  }
+}
+
+.dalmuti-hand-card {
+  width: clamp(var(--dalmuti-card-min), var(--dalmuti-card-vw), var(--dalmuti-card-max));
+}
+@media (min-width: 1024px) {
+  .dalmuti-hand-card {
+    width: clamp(80px, 8vw, 120px);
+  }
+}
+
+.dalmuti-play-card {
+  width: clamp(var(--dalmuti-playcard-min), var(--dalmuti-playcard-vw), var(--dalmuti-playcard-max));
+}
+@media (min-width: 1024px) {
+  .dalmuti-play-card {
+    width: clamp(110px, 10vw, 155px);
+  }
+}
+
+.dalmuti-hand-container {
+  height: var(--dalmuti-hand-height);
+}
+@media (min-width: 1024px) {
+  .dalmuti-hand-container {
+    height: 220px;
+  }
+}
+
+.dalmuti-player-chip {
+  width: clamp(46px, 11vw, 70px);
+}
+@media (min-width: 1024px) {
+  .dalmuti-player-chip {
+    width: 100px;
+  }
+  :root {
+    --dalmuti-card-font-rank: clamp(18px, 2.2vw, 24px);
+    --dalmuti-card-font-name: clamp(10px, 1.3vw, 14px);
+    --dalmuti-playcard-font-rank: clamp(28px, 3.8vw, 42px);
+    --dalmuti-playcard-font-name: clamp(12px, 2vw, 18px);
+  }
+}
+
+/* Premium breathing active player chip/profile glow */
+@keyframes chipGlowPulse {
+  0%, 100% {
+    box-shadow: 0 0 4px rgba(240, 192, 64, 0.35), inset 0 0 2px rgba(240, 192, 64, 0.15);
+    border-color: rgba(240, 192, 64, 0.5) !important;
+  }
+  50% {
+    box-shadow: 0 0 12px rgba(240, 192, 64, 0.8), inset 0 0 4px rgba(240, 192, 64, 0.45);
+    border-color: rgba(240, 192, 64, 1) !important;
+  }
+}
+
+.dalmuti-chip-turn-glow {
+  animation: chipGlowPulse 2s ease-in-out infinite !important;
+}
+

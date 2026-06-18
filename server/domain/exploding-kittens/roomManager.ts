@@ -1,0 +1,131 @@
+import { EKGameState, EKPlayer } from './types';
+
+// In-memory store for Exploding Kittens rooms
+const ekRooms: Record<string, EKGameState> = {};
+
+export function createRoom(hostId: string): EKGameState {
+  const roomId = generateRoomId();
+  const newRoom: EKGameState = {
+    id: roomId,
+    gameType: 'exploding_kittens',
+    hostId,
+    players: {},
+    playerOrder: [],
+    currentPlayerIndex: 0,
+    deck: [],
+    discardPile: [],
+    phase: 'LOBBY',
+    logs: ['ห้องถูกสร้างแล้ว'],
+    turnsRemaining: 0,
+    pendingAction: null,
+    nopeCount: 0,
+    nopeTimeoutAt: null,
+    defusingPlayerId: null,
+    drawnKitten: null,
+    favorTargetId: null,
+    favorRequesterId: null,
+    winnerId: null,
+  };
+  ekRooms[roomId] = newRoom;
+  return newRoom;
+}
+
+export function getRoom(roomId: string): EKGameState | undefined {
+  return ekRooms[roomId];
+}
+
+export function joinRoom(roomId: string, playerId: string, playerName: string): boolean {
+  const room = ekRooms[roomId];
+  if (!room) return false;
+  if (room.phase !== 'LOBBY') return false; // Cannot join if game started
+  if (Object.keys(room.players).length >= 5) return false; // Max 5 players
+
+  room.players[playerId] = {
+    id: playerId,
+    name: playerName,
+    hand: [],
+    isAlive: true,
+    isConnected: true,
+  };
+  room.logs.push(`${playerName} เข้าร่วมห้อง`);
+  return true;
+}
+
+export function leaveRoom(roomId: string, playerId: string) {
+  const room = ekRooms[roomId];
+  if (!room) return;
+  
+  if (room.players[playerId]) {
+    room.logs.push(`${room.players[playerId].name} ออกจากห้อง`);
+    delete room.players[playerId];
+    
+    // If empty or host left
+    if (Object.keys(room.players).length === 0) {
+      delete ekRooms[roomId];
+    } else if (room.hostId === playerId) {
+      // Reassign host
+      room.hostId = Object.keys(room.players)[0];
+      room.logs.push(`${room.players[room.hostId].name} กลายเป็นหัวหน้าห้อง`);
+    }
+  }
+}
+
+// Generate a random 4-character room code
+function generateRoomId(): string {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  let id = '';
+  do {
+    id = '';
+    for (let i = 0; i < 6; i++) {
+      id += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+  } while (ekRooms[id] !== undefined);
+  return id;
+}
+
+// Security: filter out private state
+export function filterStateForPlayer(room: EKGameState, playerId: string): any {
+  // Clone state
+  const state = JSON.parse(JSON.stringify(room));
+  
+  // Hide deck, but if See the Future is active for this player, send the top 3 cards
+  state.deckCount = state.deck.length;
+  if (
+    room.phase === 'WAITING_FOR_NOPE' &&
+    room.pendingAction?.cardPlayed.type === 'SEE_THE_FUTURE' &&
+    room.pendingAction?.playerId === playerId
+  ) {
+    state.futureCards = room.deck.slice(-3).reverse();
+  }
+  delete state.deck; // Client doesn't need to know the deck order!
+
+  // Hide drawnKitten unless it's waiting for defuse
+  if (state.phase !== 'WAITING_FOR_DEFUSE') {
+    state.drawnKitten = null;
+  }
+
+  // Hide other players' hands
+  for (const pid of Object.keys(state.players)) {
+    if (pid !== playerId && state.hostId !== playerId) {
+      // Opponent or not the host
+      const p = state.players[pid];
+      // Keep only count
+      p.handCount = p.hand.length;
+      p.hand = []; 
+    }
+  }
+
+  // Allow host to see all or maybe not? Host is just a moderator if not playing, 
+  // but if host is playing, they shouldn't see others hands.
+  // Actually, host is usually playing in EK. So hide it from host too unless it's their own.
+  if (state.players[playerId]) {
+    for (const pid of Object.keys(state.players)) {
+      if (pid !== playerId) {
+        state.players[pid].handCount = state.players[pid].hand.length;
+        state.players[pid].hand = [];
+      }
+    }
+  }
+
+  return state;
+}
