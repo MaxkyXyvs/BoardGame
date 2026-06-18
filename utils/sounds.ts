@@ -128,12 +128,13 @@ class SoundManager {
       const config = this.soundConfigs[soundName];
       if (config?.loop) {
         if (!sound.playing()) {
-          sound.load();
+          // Only load if not yet loaded (state 0 = unloaded)
+          if ((sound as any)._state === 'unloaded') sound.load();
           sound.play();
         }
       } else {
-        // For sound effects, play immediately to allow overlap/rapid play
-        sound.load();
+        // For sound effects, play immediately without re-loading
+        if ((sound as any)._state === 'unloaded') sound.load();
         sound.play();
       }
 

@@ -8,12 +8,13 @@ interface PlayAreaProps {
   playerId: string;
   isMyTurn: boolean;
   selectedCount: number;
+  isSubmitting: boolean;
   onPass: () => void;
   onPlay: () => void;
   onShowGallery: () => void;
 }
 
-export default function PlayArea({ gameState, playerId, isMyTurn, selectedCount, onPass, onPlay, onShowGallery }: PlayAreaProps) {
+export default function PlayArea({ gameState, playerId, isMyTurn, selectedCount, isSubmitting, onPass, onPlay, onShowGallery }: PlayAreaProps) {
   const currentTurnPlayer = gameState.playerOrder[gameState.currentPlayerIndex];
   const lastPlay = gameState.lastValidPlay;
 
@@ -155,17 +156,19 @@ export default function PlayArea({ gameState, playerId, isMyTurn, selectedCount,
       >
         <button
           onClick={onPass}
-          disabled={!lastPlay}
-          className="bg-[#2a1d00]/95 border border-[#f0c040]/40 disabled:opacity-30 disabled:pointer-events-none text-[#f0c040] font-bold rounded-xl lg:rounded-2xl transition active:scale-95 py-1 lg:py-3 px-4 lg:px-10 text-xs lg:text-base min-h-[28px] lg:min-h-[48px]"
+          disabled={!lastPlay || isSubmitting}
+          style={{ touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' } as React.CSSProperties}
+          className="bg-[#2a1d00]/95 border border-[#f0c040]/40 disabled:opacity-30 disabled:pointer-events-none text-[#f0c040] font-bold rounded-xl lg:rounded-2xl transition-[transform,opacity] duration-75 active:scale-95 py-1 lg:py-3 px-4 lg:px-10 text-xs lg:text-base min-h-[28px] lg:min-h-[48px]"
         >
-          ผ่าน
+          {isSubmitting ? '...' : 'ผ่าน'}
         </button>
         <button
           onClick={onPlay}
-          disabled={selectedCount === 0}
-          className="bg-[#f0c040] disabled:bg-[#f0c040]/25 text-[#0f0a00] disabled:text-[#0f0a00]/40 font-bold rounded-xl lg:rounded-2xl transition active:scale-95 shadow-[0_0_12px_rgba(240,192,64,0.4)] disabled:shadow-none py-1 lg:py-3 px-4 lg:px-10 text-xs lg:text-base min-h-[28px] lg:min-h-[48px]"
+          disabled={selectedCount === 0 || isSubmitting}
+          style={{ touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' } as React.CSSProperties}
+          className="bg-[#f0c040] disabled:bg-[#f0c040]/25 text-[#0f0a00] disabled:text-[#0f0a00]/40 font-bold rounded-xl lg:rounded-2xl transition-[transform,opacity] duration-75 active:scale-95 shadow-[0_0_12px_rgba(240,192,64,0.4)] disabled:shadow-none py-1 lg:py-3 px-4 lg:px-10 text-xs lg:text-base min-h-[28px] lg:min-h-[48px]"
         >
-          ลงไพ่ ({selectedCount})
+          {isSubmitting ? '⏳' : `ลงไพ่ (${selectedCount})`}
         </button>
       </div>
     </div>

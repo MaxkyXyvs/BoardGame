@@ -46,7 +46,7 @@ export default function CardHand({ hand, selectedIds, onToggleSelect }: CardHand
                 onToggleSelect(card.id);
               }}
               className={`
-                relative rounded-xl border-2 transition-all cursor-pointer
+                relative rounded-xl border-2 cursor-pointer
                 flex-shrink-0 overflow-hidden shadow-lg
                 ${isSelected
                   ? 'z-20 [--select-y:-10px] lg:[--select-y:-20px] ' + (
@@ -66,11 +66,14 @@ export default function CardHand({ hand, selectedIds, onToggleSelect }: CardHand
                   isRoyal  ? 'bg-gradient-to-br from-amber-950 to-slate-900' :
                   isNoble  ? 'bg-gradient-to-br from-red-950   to-slate-900' :
                              'bg-gradient-to-br from-slate-800  to-slate-950'}
-                dalmuti-hand-card aspect-[2/3] transform
+                dalmuti-hand-card aspect-[2/3]
               `}
               style={{
                 transform: 'translateY(var(--select-y, 0px))',
-                transition: 'transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.2s, box-shadow 0.2s',
+                transition: 'transform 0.1s cubic-bezier(0.25, 0.46, 0.45, 0.94), border-color 0.08s, box-shadow 0.08s',
+                touchAction: 'manipulation',
+                WebkitTapHighlightColor: 'transparent',
+                willChange: 'transform',
               }}
             >
               {/* Card image */}

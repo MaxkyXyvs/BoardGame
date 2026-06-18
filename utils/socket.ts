@@ -7,17 +7,19 @@ export const getSocket = (): Socket => {
     const serverUrl = process.env.NEXT_PUBLIC_SOCKET_URL || undefined;
     socket = io(serverUrl, {
       autoConnect: true,
-      transports: ['websocket', 'polling'],
-      // Bypass ngrok's interstitial "Visit Site" page for polling transport
+      // WebSocket first — skip polling handshake, saves ~200-400ms RTT
+      transports: ['websocket'],
+      upgrade: false,
+      // Bypass ngrok's interstitial "Visit Site" page
       extraHeaders: {
         'ngrok-skip-browser-warning': 'true',
       },
-      // Better reconnection settings for mobile players
+      // Faster reconnection for mobile
       reconnection: true,
       reconnectionAttempts: 10,
-      reconnectionDelay: 1000,
-      reconnectionDelayMax: 5000,
-      timeout: 20000,
+      reconnectionDelay: 500,
+      reconnectionDelayMax: 3000,
+      timeout: 10000,
     });
   }
   return socket;

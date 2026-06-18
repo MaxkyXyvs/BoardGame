@@ -18,6 +18,9 @@ export default function DalmutiGameClient({ roomId }: { roomId: string }) {
   const [playerId, setPlayerId] = useState<string>('');
   const [isCopied, setIsCopied] = useState(false);
   const [selectedCardIds, setSelectedCardIds] = useState<string[]>([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  // Optimistic UI: track cards that were played but not yet confirmed by server
+  const [optimisticRemovedIds, setOptimisticRemovedIds] = useState<string[]>([]);
   const [showGallery, setShowGallery] = useState(false);
   const [isConnected, setIsConnected] = useState(true);
   const prevStateRef = React.useRef<any>(null);
@@ -139,6 +142,8 @@ export default function DalmutiGameClient({ roomId }: { roomId: string }) {
     socket.on('room_update', (state: DalmutiGameState) => {
       setGameState(state);
       setPlayerId(socket.id || '');
+      setIsSubmitting(false); // Unlock buttons when server confirms state
+      setOptimisticRemovedIds([]); // Clear optimistic state — server truth wins
     });
 
     socket.on('join_error', (msg: string) => {
@@ -173,15 +178,21 @@ export default function DalmutiGameClient({ roomId }: { roomId: string }) {
   };
 
   const handlePlayCards = () => {
-    if (selectedCardIds.length > 0) {
+    if (selectedCardIds.length > 0 && !isSubmitting) {
+      setIsSubmitting(true);
+      // Optimistic UI: instantly hide the played cards from hand
+      setOptimisticRemovedIds(selectedCardIds);
       getSocket().emit('dalmuti_play_cards', { roomId, cardIds: selectedCardIds });
       setSelectedCardIds([]);
     }
   };
 
   const handlePass = () => {
-    getSocket().emit('dalmuti_pass', { roomId });
-    setSelectedCardIds([]);
+    if (!isSubmitting) {
+      setIsSubmitting(true);
+      getSocket().emit('dalmuti_pass', { roomId });
+      setSelectedCardIds([]);
+    }
   };
 
   const copyRoomId = () => {
@@ -340,6 +351,7 @@ export default function DalmutiGameClient({ roomId }: { roomId: string }) {
                 selectedCount={selectedCardIds.length}
                 onPass={handlePass}
                 onPlay={handlePlayCards}
+                isSubmitting={isSubmitting}
                 onShowGallery={() => setShowGallery(true)}
               />
             </div>
@@ -348,7 +360,7 @@ export default function DalmutiGameClient({ roomId }: { roomId: string }) {
           {/* ── BOTTOM: Player hand — no background, cards float on game bg ── */}
           <div className="shrink-0 dalmuti-hand-container" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
             <CardHand
-              hand={me?.hand || []}
+              hand={(me?.hand || []).filter(c => !optimisticRemovedIds.includes(c.id))}
               selectedIds={selectedCardIds}
               onToggleSelect={(id) => {
                 setSelectedCardIds(prev =>

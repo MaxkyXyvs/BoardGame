@@ -9,7 +9,7 @@ const next_1 = __importDefault(require("next"));
 const socket_io_1 = require("socket.io");
 const socketHandlers_1 = require("./server/presentation/socket/socketHandlers");
 const dev = process.env.NODE_ENV !== 'production';
-const hostname = 'localhost';
+const hostname = dev ? 'localhost' : '0.0.0.0';
 const port = parseInt(process.env.PORT || '3000', 10);
 // Initialize Next.js app
 const app = (0, next_1.default)({ dev, hostname, port });

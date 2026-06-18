@@ -14,7 +14,7 @@ interface HierarchyBannerProps {
   playerId: string;
 }
 
-export default function HierarchyBanner({ gameState, playerId }: HierarchyBannerProps) {
+const HierarchyBanner = React.memo(function HierarchyBanner({ gameState, playerId }: HierarchyBannerProps) {
   const currentTurnId = gameState.playerOrder[gameState.currentPlayerIndex];
   const players = gameState.playerOrder.map(id => gameState.players[id]);
   const half = Math.ceil(players.length / 2);
@@ -34,7 +34,7 @@ export default function HierarchyBanner({ gameState, playerId }: HierarchyBanner
     return (
       <div
         key={id}
-        className={`flex-shrink-0 flex flex-col items-center justify-center rounded-md border px-1.5 py-0.5 lg:px-3 lg:py-1.5 transition-all duration-200 relative
+        className={`flex-shrink-0 flex flex-col items-center justify-center rounded-md border px-1.5 py-0.5 lg:px-3 lg:py-1.5 transition-[border-color,box-shadow,opacity] duration-75 relative
           dalmuti-player-chip
           ${isCurrentTurn
             ? info.activeColor + ' dalmuti-chip-turn-glow'
@@ -76,4 +76,6 @@ export default function HierarchyBanner({ gameState, playerId }: HierarchyBanner
       </div>
     </div>
   );
-}
+});
+
+export default HierarchyBanner;
