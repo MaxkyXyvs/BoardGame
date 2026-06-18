@@ -252,10 +252,19 @@ export default function DalmutiGameClient({ roomId }: { roomId: string }) {
                 <span className={`text-sm font-bold flex items-center gap-1.5 ${p.id === playerId ? 'text-[#f0c040]' : 'text-white'}`}>
                   <span>{p.name}</span>
                 </span>
-                {p.id === gameState.hostId && (
+                {p.id === gameState.hostId ? (
                   <span className="text-[10px] bg-[#f0c040]/20 text-[#f0c040] border border-[#f0c040]/30 px-2 py-0.5 rounded">
                     👑 หัวหน้าห้อง
                   </span>
+                ) : (
+                  isHost && (
+                    <button
+                      onClick={() => getSocket().emit('kick_player', { roomId, playerId: p.id })}
+                      className="text-[10px] text-red-400 hover:text-red-300 bg-red-950/20 border border-red-900/30 px-2.5 py-1 rounded transition font-bold"
+                    >
+                      เตะ
+                    </button>
+                  )
                 )}
               </div>
             ))}
