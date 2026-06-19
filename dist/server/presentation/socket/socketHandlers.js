@@ -642,16 +642,25 @@ function registerSocketHandlers(io, socket) {
         const room = dalmutiRoomManager.getRoom(roomId);
         if (room) {
             const success = dalmutiGameEngine.playCards(room, socket.id, cardIds);
-            if (success)
+            if (success) {
                 broadcastRoomUpdate(io, room);
+            }
+            else {
+                // Notify client the play was rejected so it can unlock and restore the card
+                socket.emit('dalmuti_play_rejected');
+            }
         }
     });
     socket.on('dalmuti_pass', ({ roomId }) => {
         const room = dalmutiRoomManager.getRoom(roomId);
         if (room) {
             const success = dalmutiGameEngine.passTurn(room, socket.id);
-            if (success)
+            if (success) {
                 broadcastRoomUpdate(io, room);
+            }
+            else {
+                socket.emit('dalmuti_play_rejected');
+            }
         }
     });
     socket.on('dalmuti_revolution', ({ roomId, useJesters }) => {
@@ -674,8 +683,12 @@ function registerSocketHandlers(io, socket) {
         const room = dalmutiRoomManager.getRoom(roomId);
         if (room) {
             const success = dalmutiGameEngine.returnTaxes(room, socket.id, cardIds);
-            if (success)
+            if (success) {
                 broadcastRoomUpdate(io, room);
+            }
+            else {
+                socket.emit('dalmuti_play_rejected');
+            }
         }
     });
     // --- Tien Len Specific Handlers ---

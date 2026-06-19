@@ -19,6 +19,25 @@ export default function DalmutiGameClient({ roomId }: { roomId: string }) {
   const [isCopied, setIsCopied] = useState(false);
   const [selectedCardIds, setSelectedCardIds] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const submitTimeoutRef = React.useRef<NodeJS.Timeout | null>(null);
+  // Ref for instant synchronous lock — prevents React async setState race condition
+  const isSubmittingRef = React.useRef(false);
+
+  // Helper: lock with auto-recovery after 5s if no server response.
+  // Returns true if lock was acquired, false if already locked.
+  const lockWithTimeout = (): boolean => {
+    if (isSubmittingRef.current) return false; // Already locked
+    isSubmittingRef.current = true;
+    if (submitTimeoutRef.current) clearTimeout(submitTimeoutRef.current);
+    setIsSubmitting(true);
+    submitTimeoutRef.current = setTimeout(() => {
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
+      setOptimisticRemovedIds([]);
+      submitTimeoutRef.current = null;
+    }, 5000);
+    return true;
+  };
   // Optimistic UI: track cards that were played but not yet confirmed by server
   const [optimisticRemovedIds, setOptimisticRemovedIds] = useState<string[]>([]);
   const [showGallery, setShowGallery] = useState(false);
@@ -142,9 +161,27 @@ export default function DalmutiGameClient({ roomId }: { roomId: string }) {
     socket.on('room_update', (state: DalmutiGameState) => {
       setGameState(state);
       setPlayerId(socket.id || '');
-      setIsSubmitting(false); // Unlock buttons when server confirms state
-      setOptimisticRemovedIds([]); // Clear optimistic state — server truth wins
+      isSubmittingRef.current = false; // Unlock ref first (synchronous)
+      setIsSubmitting(false);
+      setOptimisticRemovedIds([]);
+      if (submitTimeoutRef.current) {
+        clearTimeout(submitTimeoutRef.current);
+        submitTimeoutRef.current = null;
+      }
     });
+
+    // Server rejected play — restore optimistic cards and unlock
+    const handlePlayRejected = () => {
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
+      setOptimisticRemovedIds([]);
+      setSelectedCardIds([]);
+      if (submitTimeoutRef.current) {
+        clearTimeout(submitTimeoutRef.current);
+        submitTimeoutRef.current = null;
+      }
+    };
+    socket.on('dalmuti_play_rejected', handlePlayRejected);
 
     socket.on('join_error', (msg: string) => {
       alert(msg);
@@ -159,6 +196,7 @@ export default function DalmutiGameClient({ roomId }: { roomId: string }) {
       socket.off('connect', handleConnect);
       socket.off('disconnect', handleDisconnect);
       socket.off('room_update');
+      socket.off('dalmuti_play_rejected', handlePlayRejected);
       socket.off('join_error');
       socket.off('game_error');
       sounds.stop('dalmutiBGM');
@@ -178,8 +216,9 @@ export default function DalmutiGameClient({ roomId }: { roomId: string }) {
   };
 
   const handlePlayCards = () => {
-    if (selectedCardIds.length > 0 && !isSubmitting) {
-      setIsSubmitting(true);
+    if (selectedCardIds.length > 0) {
+      const locked = lockWithTimeout();
+      if (!locked) return; // Already submitting — block double-tap
       // Optimistic UI: instantly hide the played cards from hand
       setOptimisticRemovedIds(selectedCardIds);
       getSocket().emit('dalmuti_play_cards', { roomId, cardIds: selectedCardIds });
@@ -188,11 +227,10 @@ export default function DalmutiGameClient({ roomId }: { roomId: string }) {
   };
 
   const handlePass = () => {
-    if (!isSubmitting) {
-      setIsSubmitting(true);
-      getSocket().emit('dalmuti_pass', { roomId });
-      setSelectedCardIds([]);
-    }
+    const locked = lockWithTimeout();
+    if (!locked) return;
+    getSocket().emit('dalmuti_pass', { roomId });
+    setSelectedCardIds([]);
   };
 
   const copyRoomId = () => {
@@ -363,9 +401,39 @@ export default function DalmutiGameClient({ roomId }: { roomId: string }) {
               hand={(me?.hand || []).filter(c => !optimisticRemovedIds.includes(c.id))}
               selectedIds={selectedCardIds}
               onToggleSelect={(id) => {
-                setSelectedCardIds(prev =>
-                  prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
-                );
+                const hand = (me?.hand || []).filter(c => !optimisticRemovedIds.includes(c.id));
+                const tappedCard = hand.find(c => c.id === id);
+                if (!tappedCard) return;
+
+                const JESTER_RANK = 13;
+                const tappedRank = tappedCard.rank;
+
+                setSelectedCardIds(prev => {
+                  // --- Case 1: Tapping an already-selected card → deselect just that one ---
+                  if (prev.includes(id)) {
+                    return prev.filter(x => x !== id);
+                  }
+
+                  // --- Case 2: Tapping a Jester → just toggle it in/out, no auto-select ---
+                  if (tappedRank === JESTER_RANK) {
+                    return [...prev, id];
+                  }
+
+                  // --- Case 3: Tapping a normal card ---
+                  // 3a. Auto-select ALL cards of the same rank from the hand
+                  const sameRankIds = hand
+                    .filter(c => c.rank === tappedRank)
+                    .map(c => c.id);
+
+                  // 3b. Keep Jesters that were already selected
+                  const keepJesterIds = prev.filter(selId => {
+                    const c = hand.find(x => x.id === selId);
+                    return c && c.rank === JESTER_RANK;
+                  });
+
+                  // 3c. Drop any previously selected non-Jester cards of a different rank
+                  return [...new Set([...keepJesterIds, ...sameRankIds])];
+                });
               }}
             />
           </div>

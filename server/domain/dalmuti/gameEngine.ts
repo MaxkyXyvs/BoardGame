@@ -316,6 +316,8 @@ export function callRevolution(room: DalmutiGameState, playerId: string, useJest
 
 export function submitTaxes(room: DalmutiGameState) {
   if (room.phase !== 'TAXATION') return;
+  // Idempotency guard: if taxes already collected, do nothing
+  if (room.taxation.greaterPeonToDalmuti.length > 0) return;
   
   // Auto-pick best cards from peons
   const greaterPeonId = room.playerOrder[room.playerOrder.length - 1];
@@ -324,8 +326,6 @@ export function submitTaxes(room: DalmutiGameState) {
   const gPeon = room.players[greaterPeonId];
   const lPeon = room.players[lesserPeonId];
 
-  // The sorted hand is already ascending (1 is best). We pop from the front.
-  // Wait, sorting puts 1 at the beginning, so best cards are at index 0.
   const gTaxes = gPeon.hand.splice(0, 2);
   const lTaxes = lPeon.hand.splice(0, 1);
 
@@ -333,7 +333,6 @@ export function submitTaxes(room: DalmutiGameState) {
   room.taxation.lesserPeonToDalmuti = lTaxes;
 
   room.logs.push(`Peon ได้ส่งบรรณาการไพ่ที่ดีที่สุดให้ Dalmuti แล้ว`);
-  // Now waiting for Dalmutis to send back any unwanted cards
 }
 
 export function returnTaxes(room: DalmutiGameState, dalmutiId: string, cardIds: string[]): boolean {
@@ -342,17 +341,29 @@ export function returnTaxes(room: DalmutiGameState, dalmutiId: string, cardIds: 
   const dalmuti = room.players[dalmutiId];
   if (dalmuti.position === 'GREATER_DALMUTI') {
     if (cardIds.length !== 2) return false;
+    // Idempotency guard: already returned
+    if (room.taxation.greaterDalmutiToPeon.length > 0) return false;
     room.taxation.greaterDalmutiToPeon = cardIds.map(id => dalmuti.hand.find(c => c.id === id)!).filter(Boolean);
+    if (room.taxation.greaterDalmutiToPeon.length !== 2) {
+      // Card IDs not found in hand — invalid, rollback
+      room.taxation.greaterDalmutiToPeon = [];
+      return false;
+    }
     dalmuti.hand = dalmuti.hand.filter(c => !cardIds.includes(c.id));
   } else if (dalmuti.position === 'LESSER_DALMUTI') {
     if (cardIds.length !== 1) return false;
+    // Idempotency guard: already returned
+    if (room.taxation.lesserDalmutiToPeon.length > 0) return false;
     room.taxation.lesserDalmutiToPeon = cardIds.map(id => dalmuti.hand.find(c => c.id === id)!).filter(Boolean);
+    if (room.taxation.lesserDalmutiToPeon.length !== 1) {
+      room.taxation.lesserDalmutiToPeon = [];
+      return false;
+    }
     dalmuti.hand = dalmuti.hand.filter(c => !cardIds.includes(c.id));
   } else {
     return false;
   }
 
-  // If both have returned (or if only 4 players, maybe only 1 needs? No, we always have 2 dalmutis and 2 peons for 4+)
   if (room.taxation.greaterDalmutiToPeon.length === 2 && room.taxation.lesserDalmutiToPeon.length === 1) {
     resolveTaxes(room);
   }

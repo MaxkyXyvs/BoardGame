@@ -650,7 +650,12 @@ export function registerSocketHandlers(io: Server, socket: Socket) {
     const room = dalmutiRoomManager.getRoom(roomId);
     if (room) {
       const success = dalmutiGameEngine.playCards(room, socket.id, cardIds);
-      if (success) broadcastRoomUpdate(io, room);
+      if (success) {
+        broadcastRoomUpdate(io, room);
+      } else {
+        // Notify client the play was rejected so it can unlock and restore the card
+        socket.emit('dalmuti_play_rejected');
+      }
     }
   });
 
@@ -658,7 +663,11 @@ export function registerSocketHandlers(io: Server, socket: Socket) {
     const room = dalmutiRoomManager.getRoom(roomId);
     if (room) {
       const success = dalmutiGameEngine.passTurn(room, socket.id);
-      if (success) broadcastRoomUpdate(io, room);
+      if (success) {
+        broadcastRoomUpdate(io, room);
+      } else {
+        socket.emit('dalmuti_play_rejected');
+      }
     }
   });
 
@@ -683,7 +692,11 @@ export function registerSocketHandlers(io: Server, socket: Socket) {
     const room = dalmutiRoomManager.getRoom(roomId);
     if (room) {
       const success = dalmutiGameEngine.returnTaxes(room, socket.id, cardIds);
-      if (success) broadcastRoomUpdate(io, room);
+      if (success) {
+        broadcastRoomUpdate(io, room);
+      } else {
+        socket.emit('dalmuti_play_rejected');
+      }
     }
   });
 
