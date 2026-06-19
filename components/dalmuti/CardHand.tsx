@@ -21,6 +21,19 @@ export default function CardHand({ hand, selectedIds, onToggleSelect }: CardHand
     );
   }
 
+  // Count selected cards per rank group for the badge
+  const selectedCountByRank: Record<number, number> = {};
+  const firstSelectedIdByRank: Record<number, string> = {};
+  for (const card of hand) {
+    if (selectedIds.includes(card.id)) {
+      if (selectedCountByRank[card.rank] === undefined) {
+        selectedCountByRank[card.rank] = 0;
+        firstSelectedIdByRank[card.rank] = card.id;
+      }
+      selectedCountByRank[card.rank]++;
+    }
+  }
+
   return (
     /* No background, no header — cards float directly on game bg */
     <div className="w-full h-full overflow-x-auto overflow-y-visible custom-scrollbar touch-pan-x"
@@ -34,6 +47,10 @@ export default function CardHand({ hand, selectedIds, onToggleSelect }: CardHand
           const isNoble = card.rank >= 3 && card.rank <= 6;
           const cardInfo = DALMUTI_CARDS.find(c => c.rank === card.rank);
           const imageUrl = cardInfo?.imageUrl;
+
+          // Show count badge only on the FIRST selected card of each rank group
+          const isFirstOfSelectedGroup = isSelected && firstSelectedIdByRank[card.rank] === card.id;
+          const groupCount = selectedCountByRank[card.rank] ?? 0;
 
           return (
             <div
@@ -127,6 +144,26 @@ export default function CardHand({ hand, selectedIds, onToggleSelect }: CardHand
                   {card.nameTH}
                 </span>
               </div>
+
+              {/* Selected count badge — shown only on the first card of the selected group */}
+              {isFirstOfSelectedGroup && groupCount > 0 && (
+                <div
+                  className={`
+                    absolute top-1 right-1 z-30 min-w-[18px] h-[18px] px-1
+                    rounded-full flex items-center justify-center
+                    font-black text-[10px] leading-none shadow-lg pointer-events-none
+                    ${isJester
+                      ? 'bg-purple-500 text-white ring-1 ring-purple-300/60'
+                      : isRoyal
+                      ? 'bg-amber-400 text-[#0f0a00] ring-1 ring-amber-200/60'
+                      : isNoble
+                      ? 'bg-red-500 text-white ring-1 ring-red-300/60'
+                      : 'bg-slate-300 text-slate-900 ring-1 ring-white/40'}
+                  `}
+                >
+                  {groupCount}
+                </div>
+              )}
 
               {/* Selected shimmer */}
               {isSelected && (
