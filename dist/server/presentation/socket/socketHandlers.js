@@ -459,6 +459,13 @@ function registerSocketHandlers(io, socket) {
             broadcastRoomUpdate(io, wwRoom);
             return;
         }
+        // Exploding Kittens
+        const ekRoom = ekRoomManager.getRoom(roomId);
+        if (ekRoom && socket.id === ekRoom.hostId) {
+            ekRoomManager.resetRoom(ekRoom);
+            broadcastRoomUpdate(io, ekRoom);
+            return;
+        }
         // Dalmuti
         const dalmutiRoom = dalmutiRoomManager.getRoom(roomId);
         if (dalmutiRoom && socket.id === dalmutiRoom.hostId) {
@@ -590,10 +597,10 @@ function registerSocketHandlers(io, socket) {
                             // Only resolve if current time has passed the nopeTimeoutAt
                             if (Date.now() >= (currentRoom.nopeTimeoutAt || 0) - 50) {
                                 ekGameEngine.resolvePendingAction(currentRoom);
-                                broadcastRoomUpdate(io, currentRoom);
+                                broadcastRoomUpdate(io, currentRoom); // triggers bot chain if bot's turn next
                             }
                         }
-                    }, 3000); // 3 seconds window for NOPE
+                    }, 3200); // 3.2 seconds window for NOPE (slightly after nopeTimeoutAt)
                 }
             }
         }
@@ -614,10 +621,10 @@ function registerSocketHandlers(io, socket) {
                         // Only resolve if current time has passed the nopeTimeoutAt
                         if (Date.now() >= (currentRoom.nopeTimeoutAt || 0) - 50) {
                             ekGameEngine.resolvePendingAction(currentRoom);
-                            broadcastRoomUpdate(io, currentRoom);
+                            broadcastRoomUpdate(io, currentRoom); // triggers bot chain if bot's turn next
                         }
                     }
-                }, 3000);
+                }, 3200);
             }
         }
     });

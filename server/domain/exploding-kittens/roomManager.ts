@@ -134,6 +134,29 @@ export function leaveRoom(roomId: string, playerId: string) {
   }
 }
 
+export function resetRoom(room: EKGameState) {
+  room.phase = 'LOBBY';
+  room.currentPlayerIndex = 0;
+  room.playerOrder = [];
+  room.deck = [];
+  room.discardPile = [];
+  room.turnsRemaining = 0;
+  room.pendingAction = null;
+  room.nopeCount = 0;
+  room.nopeTimeoutAt = null;
+  room.defusingPlayerId = null;
+  room.drawnKitten = null;
+  room.favorTargetId = null;
+  room.favorRequesterId = null;
+  room.winnerId = null;
+  room.logs = ['ห้องถูกรีเซ็ตใหม่กลับสู่หน้าล็อบบี้'];
+
+  for (const pid of Object.keys(room.players)) {
+    room.players[pid].hand = [];
+    room.players[pid].isAlive = true;
+  }
+}
+
 // Generate a random 4-character room code
 function generateRoomId(): string {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';

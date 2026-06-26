@@ -7,6 +7,7 @@ exports.createRoom = createRoom;
 exports.getRoom = getRoom;
 exports.joinRoom = joinRoom;
 exports.leaveRoom = leaveRoom;
+exports.resetRoom = resetRoom;
 exports.filterStateForPlayer = filterStateForPlayer;
 const redisClient_1 = require("../../infrastructure/redisClient");
 // In-memory store for Exploding Kittens rooms
@@ -136,6 +137,27 @@ function leaveRoom(roomId, playerId) {
             room.hostId = Object.keys(room.players)[0];
             room.logs.push(`${room.players[room.hostId].name} กลายเป็นหัวหน้าห้อง`);
         }
+    }
+}
+function resetRoom(room) {
+    room.phase = 'LOBBY';
+    room.currentPlayerIndex = 0;
+    room.playerOrder = [];
+    room.deck = [];
+    room.discardPile = [];
+    room.turnsRemaining = 0;
+    room.pendingAction = null;
+    room.nopeCount = 0;
+    room.nopeTimeoutAt = null;
+    room.defusingPlayerId = null;
+    room.drawnKitten = null;
+    room.favorTargetId = null;
+    room.favorRequesterId = null;
+    room.winnerId = null;
+    room.logs = ['ห้องถูกรีเซ็ตใหม่กลับสู่หน้าล็อบบี้'];
+    for (const pid of Object.keys(room.players)) {
+        room.players[pid].hand = [];
+        room.players[pid].isAlive = true;
     }
 }
 // Generate a random 4-character room code
