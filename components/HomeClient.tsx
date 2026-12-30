@@ -7,6 +7,7 @@ import Image from 'next/image';
 import { getSocket } from '../utils/socket';
 import { sounds } from '../utils/sounds';
 import { useLanguage } from './LanguageContext';
+import { assetPath } from '../utils/assetPath';
 
 const RoleGallery = dynamic(() => import('./RoleGallery'), { ssr: false });
 const DalmutiGallery = dynamic(() => import('./dalmuti/DalmutiGallery'), { ssr: false });
@@ -44,15 +45,15 @@ export default function HomeClient() {
       
       if (gameType === 'exploding_kittens') {
         localStorage.setItem(`nickname_${newRoomId}`, name);
-        router.push(`/ek/${newRoomId}`);
+        router.push(`/ek?room=${encodeURIComponent(newRoomId)}`);
       } else if (gameType === 'dalmuti') {
         localStorage.setItem(`nickname_${newRoomId}`, name);
-        router.push(`/dalmuti/${newRoomId}`);
+        router.push(`/dalmuti?room=${encodeURIComponent(newRoomId)}`);
       } else if (gameType === 'tienlen') {
         localStorage.setItem(`nickname_${newRoomId}`, name);
-        router.push(`/tienlen/${newRoomId}`);
+        router.push(`/tienlen?room=${encodeURIComponent(newRoomId)}`);
       } else {
-        router.push(`/moderator/${newRoomId}`);
+        router.push(`/moderator?room=${encodeURIComponent(newRoomId)}`);
       }
     });
 
@@ -64,13 +65,13 @@ export default function HomeClient() {
       localStorage.setItem(`nickname_${joinedRoomId}`, name);
       
       if (gameType === 'exploding_kittens') {
-        router.push(`/ek/${joinedRoomId}`);
+        router.push(`/ek?room=${encodeURIComponent(joinedRoomId)}`);
       } else if (gameType === 'dalmuti') {
-        router.push(`/dalmuti/${joinedRoomId}`);
+        router.push(`/dalmuti?room=${encodeURIComponent(joinedRoomId)}`);
       } else if (gameType === 'tienlen') {
-        router.push(`/tienlen/${joinedRoomId}`);
+        router.push(`/tienlen?room=${encodeURIComponent(joinedRoomId)}`);
       } else {
-        router.push(`/lobby/${joinedRoomId}`);
+        router.push(`/lobby?room=${encodeURIComponent(joinedRoomId)}`);
       }
     });
 
@@ -204,7 +205,7 @@ export default function HomeClient() {
             className="group relative flex flex-col items-center text-left bg-slate-900/60 border border-slate-800 hover:border-rose-500/50 rounded-3xl p-8 transition-all hover:shadow-[0_0_30px_rgba(244,63,94,0.15)] hover:-translate-y-1 overflow-hidden"
           >
             <div className="w-16 h-16 rounded-2xl bg-rose-950/50 border border-rose-500/30 flex items-center justify-center mb-6 shadow-inner overflow-hidden relative">
-              <Image src="/werewolf-icon.webp" alt="Ultimate Werewolf" fill sizes="64px" className="object-cover" />
+              <Image src={assetPath('/werewolf-icon.webp')} alt="Ultimate Werewolf" fill sizes="64px" className="object-cover" />
             </div>
             <h2 className="text-xl font-bold text-white mb-2 w-full text-center">Ultimate Werewolf</h2>
             <p className="text-xs text-slate-400 text-center leading-relaxed">
@@ -223,7 +224,7 @@ export default function HomeClient() {
           >
             <div className="absolute top-0 right-0 w-32 h-32 rounded-full pointer-events-none transition-all duration-300 group-hover:opacity-100 opacity-50" style={{ background: 'radial-gradient(circle, rgba(245,158,11,0.15) 0%, rgba(245,158,11,0) 70%)' }}></div>
             <div className="w-16 h-16 rounded-2xl bg-amber-950/50 border border-amber-500/30 flex items-center justify-center mb-6 shadow-inner overflow-hidden relative">
-              <Image src="/exploding-kittens-icon.webp" alt="Exploding Kittens" fill sizes="64px" className="object-cover" />
+              <Image src={assetPath('/exploding-kittens-icon.webp')} alt="Exploding Kittens" fill sizes="64px" className="object-cover" />
             </div>
             <h2 className="text-xl font-bold text-white mb-2 w-full text-center">Exploding Kittens</h2>
             <p className="text-xs text-slate-400 text-center leading-relaxed">
@@ -242,7 +243,7 @@ export default function HomeClient() {
           >
             <div className="absolute top-0 right-0 w-32 h-32 rounded-full pointer-events-none transition-all duration-300 group-hover:opacity-100 opacity-50" style={{ background: 'radial-gradient(circle, rgba(245,158,11,0.15) 0%, rgba(245,158,11,0) 70%)' }}></div>
             <div className="w-16 h-16 rounded-2xl bg-amber-950/50 border border-amber-500/30 flex items-center justify-center mb-6 shadow-inner overflow-hidden relative">
-              <Image src="/dalmuti-icon.webp" alt="The Great Dalmuti" fill sizes="64px" className="object-cover" />
+              <Image src={assetPath('/dalmuti-icon.webp')} alt="The Great Dalmuti" fill sizes="64px" className="object-cover" />
             </div>
             <h2 className="text-xl font-bold text-white mb-2 w-full text-center">The Great Dalmuti</h2>
             <p className="text-xs text-slate-400 text-center leading-relaxed">
@@ -316,11 +317,11 @@ export default function HomeClient() {
               'border-amber-500/30 bg-amber-950/30 shadow-amber-500/30'
             }`}>
               {selectedGame === 'exploding_kittens' ? (
-                <Image src="/exploding-kittens-icon.webp" alt="Exploding Kittens" fill sizes="48px" className="object-cover" />
+                <Image src={assetPath('/exploding-kittens-icon.webp')} alt="Exploding Kittens" fill sizes="48px" className="object-cover" />
               ) : selectedGame === 'werewolf' ? (
-                <Image src="/werewolf-icon.webp" alt="Ultimate Werewolf" fill sizes="48px" className="object-cover" />
+                <Image src={assetPath('/werewolf-icon.webp')} alt="Ultimate Werewolf" fill sizes="48px" className="object-cover" />
               ) : selectedGame === 'dalmuti' ? (
-                <Image src="/dalmuti-icon.webp" alt="The Great Dalmuti" fill sizes="48px" className="object-cover" />
+                <Image src={assetPath('/dalmuti-icon.webp')} alt="The Great Dalmuti" fill sizes="48px" className="object-cover" />
               ) : (
                 <span className="text-2xl">🃏</span>
               )}

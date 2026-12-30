@@ -20,7 +20,7 @@ const notoLao = Noto_Sans_Lao({
 export const metadata: Metadata = {
   title: "BoardGame",
   description: "ระบบช่วยเล่นบอร์ดเกมออนไลน์ฟรี ภาษาไทย 100% เล่นง่ายผ่านหน้าเว็บ",
-  manifest: "/manifest.json",
+  manifest: `${process.env.NEXT_PUBLIC_BASE_PATH || ''}/manifest.json`,
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
@@ -45,8 +45,8 @@ export default function RootLayout({
     <html lang="th" className={`dark ${kanit.variable} ${notoLao.variable}`}>
       <head>
         {/* PWA & favicon icons — added directly to avoid Next.js /icon.png route conflict */}
-        <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
-        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+        <link rel="icon" type="image/png" sizes="192x192" href={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/icon-192.png`} />
+        <link rel="apple-touch-icon" sizes="180x180" href={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/apple-touch-icon.png`} />
       </head>
       <body className="font-sans bg-slate-950 text-slate-100 min-h-screen antialiased">
         <LanguageProvider>
@@ -57,7 +57,7 @@ export default function RootLayout({
             __html: `
               if ('serviceWorker' in navigator) {
                 window.addEventListener('load', function() {
-                  navigator.serviceWorker.register('/sw.js').then(
+                  navigator.serviceWorker.register('${process.env.NEXT_PUBLIC_BASE_PATH || ''}/sw.js').then(
                     function(reg) {
                       console.log('SW registered: ', reg.scope);
                     },

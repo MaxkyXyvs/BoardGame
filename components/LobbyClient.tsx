@@ -27,7 +27,7 @@ export default function LobbyClient({ roomId }: { roomId: string }) {
       
       // If game has started, redirect to game screen
       if (updatedRoom.status !== 'lobby') {
-        router.push(`/game/${roomId}`);
+        router.push(`/game?room=${encodeURIComponent(roomId)}`);
       }
     });
 

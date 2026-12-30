@@ -105,7 +105,7 @@ export default function GameClient({ roomId }: { roomId: string }) {
 
   useEffect(() => {
     if (room?.status === 'lobby') {
-      router.push(`/lobby/${roomId}`);
+      router.push(`/lobby?room=${encodeURIComponent(roomId)}`);
     }
   }, [room?.status, roomId, router]);
 

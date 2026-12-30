@@ -1,6 +1,7 @@
 import React from 'react';
 import Image from 'next/image';
 import HomeClient from '../components/HomeClient';
+import { assetPath } from '../utils/assetPath';
 
 export default function HomePage() {
   return (
@@ -16,7 +17,7 @@ export default function HomePage() {
           {/* Dalmuti Logo Icon */}
           <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden shadow-[0_0_40px_rgba(240,192,64,0.25)] border border-[#f0c040]/20">
             <Image
-              src="/dalmuti-icon.webp"
+              src={assetPath('/dalmuti-icon.webp')}
               alt="BoardGame Logo"
               fill
               className="object-cover"

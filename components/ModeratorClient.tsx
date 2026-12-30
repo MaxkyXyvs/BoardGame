@@ -32,34 +32,26 @@ export default function ModeratorClient({ roomId }: { roomId: string }) {
     roomRef.current = room;
   }, [room]);
 
-  // TTS ผ่าน Server Proxy (ข้าม CORS + บั๊ก Web Speech API บน Mac)
+  // TTS using Web Speech API (works 100% client-side on GitHub Pages)
   const speakThai = useCallback((text: string) => {
-    if (!speechEnabled) return;
+    if (!speechEnabled || typeof window === 'undefined') return;
 
-    // หยุดเสียงเก่า
     if ((window as any)._ttsAudio) {
       (window as any)._ttsAudio.pause();
       (window as any)._ttsAudio.currentTime = 0;
     }
 
-    // เรียก API Route - เสียง Niwat (ผู้ชาย Neural AI) ผ่าน Python edge-tts
-    const url = `/api/tts?text=${encodeURIComponent(text)}&t=${Date.now()}`;
-    const audio = new Audio(url);
-    
-    // ป้องกัน Garbage Collection
-    (window as any)._ttsAudio = audio;
-    
-    audio.onended = () => {
-      (window as any)._ttsAudio = null;
-    };
-    
-    audio.onerror = (e) => {
-      console.error('[TTS] Audio playback error:', e);
-    };
-
-    audio.play().catch(e => {
-      console.warn('[TTS] Autoplay blocked (need user click first):', e.message);
-    });
+    if ('speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'th-TH';
+        utterance.rate = 0.95;
+        window.speechSynthesis.speak(utterance);
+      } catch (err) {
+        console.warn('[TTS] SpeechSynthesis error:', err);
+      }
+    }
   }, [speechEnabled]);
 
   useEffect(() => {

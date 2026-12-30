@@ -11,19 +11,19 @@ import EKGallery from './EKGallery';
 import { sounds } from '../../utils/sounds';
 
 const IMG_MAP: Record<string, string> = {
-  EXPLODING_KITTEN: '/ek-cards/exploding-kitten.webp',
-  DEFUSE: '/ek-cards/defuse.webp',
-  SEE_THE_FUTURE: '/ek-cards/see-the-future.webp',
-  SHUFFLE: '/ek-cards/shuffle.webp',
-  SKIP: '/ek-cards/skip.webp',
-  NOPE: '/ek-cards/nope.webp',
-  ATTACK: '/ek-cards/attack.webp',
-  FAVOR: '/ek-cards/favor.webp',
-  CAT_1: '/ek-cards/cat-watermelon.webp',
-  CAT_2: '/ek-cards/cat-taco.webp',
-  CAT_3: '/ek-cards/cat-beard.webp',
-  CAT_4: '/ek-cards/cat-potato.webp',
-  CAT_5: '/ek-cards/cat-rainbow.webp',
+  EXPLODING_KITTEN: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/ek-cards/exploding-kitten.webp`,
+  DEFUSE: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/ek-cards/defuse.webp`,
+  SEE_THE_FUTURE: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/ek-cards/see-the-future.webp`,
+  SHUFFLE: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/ek-cards/shuffle.webp`,
+  SKIP: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/ek-cards/skip.webp`,
+  NOPE: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/ek-cards/nope.webp`,
+  ATTACK: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/ek-cards/attack.webp`,
+  FAVOR: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/ek-cards/favor.webp`,
+  CAT_1: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/ek-cards/cat-watermelon.webp`,
+  CAT_2: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/ek-cards/cat-taco.webp`,
+  CAT_3: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/ek-cards/cat-beard.webp`,
+  CAT_4: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/ek-cards/cat-potato.webp`,
+  CAT_5: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/ek-cards/cat-rainbow.webp`,
 };
 
 export default function EKGameClient({ roomId }: { roomId: string }) {
@@ -532,7 +532,7 @@ export default function EKGameClient({ roomId }: { roomId: string }) {
                     {topCard.type.replace(/_/g, ' ')}
                   </span>
                   <div className="w-full flex-1 rounded-lg overflow-hidden border border-rose-900/30 relative">
-                    <Image src={IMG_MAP[topCard.type] || '/exploding-kittens-icon.webp'} alt={topCard.name} fill sizes="80px" className="object-cover" />
+                    <Image src={IMG_MAP[topCard.type] || `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/exploding-kittens-icon.webp`} alt={topCard.name} fill sizes="80px" className="object-cover" />
                   </div>
                   <div className="w-full text-center font-bold text-rose-200/60 mt-0.5" style={{ fontSize: '6px' }}>{topCard.name}</div>
                 </div>
@@ -708,7 +708,7 @@ export default function EKGameClient({ roomId }: { roomId: string }) {
                     <div className="w-20 h-28 bg-rose-950/30 border border-rose-900/30 rounded-lg flex flex-col p-1 overflow-hidden relative">
                       <span className="text-[5px] font-extrabold px-0.5 rounded uppercase bg-rose-950/60 text-rose-300/60 border border-rose-900/30 self-start mb-0.5 leading-none">{card.type.replace(/_/g, ' ')}</span>
                       <div className="w-full flex-1 rounded overflow-hidden border border-rose-900/20 relative">
-                        <Image src={IMG_MAP[card.type] || '/exploding-kittens-icon.webp'} alt={card.name} fill sizes="80px" className="object-cover" />
+                        <Image src={IMG_MAP[card.type] || `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/exploding-kittens-icon.webp`} alt={card.name} fill sizes="80px" className="object-cover" />
                       </div>
                       <div className="w-full text-center font-bold text-[8px] text-rose-200/60 mt-1 leading-tight">{card.name}</div>
                     </div>
