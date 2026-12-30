@@ -12,11 +12,17 @@ import { DalmutiGameState } from '../../domain/dalmuti/types';
 import * as tienlenRoomManager from '../../domain/tienlen/roomManager';
 import * as tienlenGameEngine from '../../domain/tienlen/gameEngine';
 import { GameRoom as TienLenGameState } from '../../domain/tienlen/types';
+import * as spyfallRoomManager from '../../domain/spyfall/roomManager';
+import * as spyfallGameEngine from '../../domain/spyfall/gameEngine';
+import { SpyfallGameState } from '../../domain/spyfall/types';
+import * as codenamesRoomManager from '../../domain/codenames/roomManager';
+import * as codenamesGameEngine from '../../domain/codenames/gameEngine';
+import { CodenamesGameState, Team } from '../../domain/codenames/types';
 
 const activeBotTimers: Record<string, boolean> = {};
 const hostMigrationTimers: Record<string, NodeJS.Timeout> = {};
 
-export function broadcastRoomUpdate(io: Server, room: GameRoom | EKGameState | DalmutiGameState | TienLenGameState) {
+export function broadcastRoomUpdate(io: Server, room: GameRoom | EKGameState | DalmutiGameState | TienLenGameState | SpyfallGameState | CodenamesGameState) {
   if ('gameType' in room) {
     if (room.gameType === 'exploding_kittens') {
       const ekRoom = room as EKGameState;
@@ -120,6 +126,30 @@ export function broadcastRoomUpdate(io: Server, room: GameRoom | EKGameState | D
           }
         }, 2000);
       }
+    } else if (room.gameType === 'spyfall') {
+      const spyfallRoom = room as SpyfallGameState;
+      for (const socketId of Object.keys(spyfallRoom.players)) {
+        if (!socketId.startsWith('bot_')) {
+          const filteredState = spyfallRoomManager.filterStateForPlayer(spyfallRoom, socketId);
+          io.to(socketId).emit('room_update', filteredState);
+        }
+      }
+      if (!spyfallRoom.players[spyfallRoom.hostId]) {
+        const hostState = spyfallRoomManager.filterStateForPlayer(spyfallRoom, spyfallRoom.hostId);
+        io.to(spyfallRoom.hostId).emit('room_update', hostState);
+      }
+    } else if (room.gameType === 'codenames') {
+      const cnRoom = room as CodenamesGameState;
+      for (const socketId of Object.keys(cnRoom.players)) {
+        if (!socketId.startsWith('bot_')) {
+          const filteredState = codenamesRoomManager.filterStateForPlayer(cnRoom, socketId);
+          io.to(socketId).emit('room_update', filteredState);
+        }
+      }
+      if (!cnRoom.players[cnRoom.hostId]) {
+        const hostState = codenamesRoomManager.filterStateForPlayer(cnRoom, cnRoom.hostId);
+        io.to(cnRoom.hostId).emit('room_update', hostState);
+      }
     }
   } else {
     const wwRoom = room as GameRoom;
@@ -154,6 +184,16 @@ export function registerSocketHandlers(io: Server, socket: Socket) {
       if (name) {
         tienlenRoomManager.joinRoom(room.id, socket.id, name);
       }
+    } else if (gameType === 'spyfall') {
+      room = spyfallRoomManager.createRoom(socket.id);
+      if (name) {
+        spyfallRoomManager.joinRoom(room.id, socket.id, name);
+      }
+    } else if (gameType === 'codenames') {
+      room = codenamesRoomManager.createRoom(socket.id);
+      if (name) {
+        codenamesRoomManager.joinRoom(room.id, socket.id, name);
+      }
     } else {
       room = wwRoomManager.createRoom(socket.id);
     }
@@ -179,6 +219,14 @@ export function registerSocketHandlers(io: Server, socket: Socket) {
     if (!room) {
       room = tienlenRoomManager.getRoom(formattedId);
       if (room) gameType = 'tienlen';
+    }
+    if (!room) {
+      room = spyfallRoomManager.getRoom(formattedId);
+      if (room) gameType = 'spyfall';
+    }
+    if (!room) {
+      room = codenamesRoomManager.getRoom(formattedId);
+      if (room) gameType = 'codenames';
     }
 
     // Try loading from Redis if not found in RAM
@@ -238,6 +286,10 @@ export function registerSocketHandlers(io: Server, socket: Socket) {
       success = dalmutiRoomManager.joinRoom(formattedId, socket.id, name);
     } else if (gameType === 'tienlen') {
       success = tienlenRoomManager.joinRoom(formattedId, socket.id, name);
+    } else if (gameType === 'spyfall') {
+      success = spyfallRoomManager.joinRoom(formattedId, socket.id, name);
+    } else if (gameType === 'codenames') {
+      success = codenamesRoomManager.joinRoom(formattedId, socket.id, name);
     } else {
       success = wwRoomManager.joinRoom(formattedId, socket.id, name);
     }
@@ -253,7 +305,11 @@ export function registerSocketHandlers(io: Server, socket: Socket) {
           ? dalmutiRoomManager.getRoom(formattedId)
           : gameType === 'tienlen'
             ? tienlenRoomManager.getRoom(formattedId)
-            : wwRoomManager.getRoom(formattedId);
+            : gameType === 'spyfall'
+              ? spyfallRoomManager.getRoom(formattedId)
+              : gameType === 'codenames'
+                ? codenamesRoomManager.getRoom(formattedId)
+                : wwRoomManager.getRoom(formattedId);
       if (room) {
         // Cancel host migration if host reconnected
         if (room.hostId === socket.id && hostMigrationTimers[formattedId]) {
@@ -331,6 +387,29 @@ export function registerSocketHandlers(io: Server, socket: Socket) {
       } else {
         socket.emit('game_error', 'ผู้เล่นต้องอยู่ระหว่าง 2-4 คน');
       }
+      return;
+    }
+
+    room = spyfallRoomManager.getRoom(roomId);
+    if (room && socket.id === room.hostId) {
+      const res = spyfallGameEngine.startGame(room);
+      if (res.ok) {
+        broadcastRoomUpdate(io, room);
+      } else {
+        socket.emit('game_error', res.error || 'ไม่สามารถเริ่มเกมได้');
+      }
+      return;
+    }
+
+    room = codenamesRoomManager.getRoom(roomId);
+    if (room && socket.id === room.hostId) {
+      const res = codenamesGameEngine.startGame(room);
+      if (res.ok) {
+        broadcastRoomUpdate(io, room);
+      } else {
+        socket.emit('game_error', res.error || 'ไม่สามารถเริ่มเกมได้');
+      }
+      return;
     }
   });
 
@@ -479,6 +558,22 @@ export function registerSocketHandlers(io: Server, socket: Socket) {
       broadcastRoomUpdate(io, tienlenRoom);
       return;
     }
+
+    // Spyfall
+    const spyfallRoom = spyfallRoomManager.getRoom(roomId);
+    if (spyfallRoom && socket.id === spyfallRoom.hostId) {
+      spyfallRoomManager.resetRoom(spyfallRoom.id);
+      broadcastRoomUpdate(io, spyfallRoom);
+      return;
+    }
+
+    // Codenames
+    const cnRoom = codenamesRoomManager.getRoom(roomId);
+    if (cnRoom && socket.id === cnRoom.hostId) {
+      codenamesRoomManager.resetRoom(cnRoom.id);
+      broadcastRoomUpdate(io, cnRoom);
+      return;
+    }
   });
 
   // 12. Add Bot for testing (Host) - Supported for all games
@@ -526,6 +621,28 @@ export function registerSocketHandlers(io: Server, socket: Socket) {
       broadcastRoomUpdate(io, room);
       return;
     }
+
+    // 12.5 Spyfall
+    room = spyfallRoomManager.getRoom(roomId);
+    if (room && socket.id === room.hostId && room.phase === 'LOBBY') {
+      const botCount = Object.values(room.players).filter((p: any) => p.id.startsWith('bot_')).length;
+      const botId = `bot_${Date.now()}_${botCount}`;
+      const botName = `🤖 สายลับบอท ${botCount + 1}`;
+      spyfallRoomManager.joinRoom(roomId, botId, botName);
+      broadcastRoomUpdate(io, room);
+      return;
+    }
+
+    // 12.6 Codenames
+    room = codenamesRoomManager.getRoom(roomId);
+    if (room && socket.id === room.hostId && room.phase === 'LOBBY') {
+      const botCount = Object.values(room.players).filter((p: any) => p.id.startsWith('bot_')).length;
+      const botId = `bot_${Date.now()}_${botCount}`;
+      const botName = `🤖 เอเจนต์บอท ${botCount + 1}`;
+      codenamesRoomManager.joinRoom(roomId, botId, botName);
+      broadcastRoomUpdate(io, room);
+      return;
+    }
   });
 
   socket.on('kick_player', ({ roomId, playerId }: { roomId: string; playerId: string }) => {
@@ -550,6 +667,18 @@ export function registerSocketHandlers(io: Server, socket: Socket) {
     room = tienlenRoomManager.getRoom(roomId);
     if (room && socket.id === room.hostId && room.phase === 'LOBBY') {
       tienlenRoomManager.leaveRoom(roomId, playerId);
+      broadcastRoomUpdate(io, room);
+      return;
+    }
+    room = spyfallRoomManager.getRoom(roomId);
+    if (room && socket.id === room.hostId && room.phase === 'LOBBY') {
+      spyfallRoomManager.leaveRoom(roomId, playerId);
+      broadcastRoomUpdate(io, room);
+      return;
+    }
+    room = codenamesRoomManager.getRoom(roomId);
+    if (room && socket.id === room.hostId && room.phase === 'LOBBY') {
+      codenamesRoomManager.leaveRoom(roomId, playerId);
       broadcastRoomUpdate(io, room);
     }
   });
@@ -740,6 +869,105 @@ export function registerSocketHandlers(io: Server, socket: Socket) {
       } else {
         socket.emit('game_error', res.error || 'ไม่สามารถบอมบ์ตัดได้');
       }
+    }
+  });
+
+  // --- Spyfall Specific Handlers ---
+  socket.on('spyfall_set_duration', ({ roomId, seconds }: { roomId: string; seconds: number }) => {
+    const room = spyfallRoomManager.getRoom(roomId);
+    if (room && socket.id === room.hostId) {
+      if (spyfallGameEngine.setDuration(room, seconds)) {
+        broadcastRoomUpdate(io, room);
+      }
+    }
+  });
+
+  socket.on('spyfall_start_voting', ({ roomId }: { roomId: string }) => {
+    const room = spyfallRoomManager.getRoom(roomId);
+    if (room && spyfallGameEngine.startVoting(room, socket.id)) {
+      broadcastRoomUpdate(io, room);
+    }
+  });
+
+  socket.on('spyfall_cancel_voting', ({ roomId }: { roomId: string }) => {
+    const room = spyfallRoomManager.getRoom(roomId);
+    if (room && socket.id === room.hostId && spyfallGameEngine.cancelVoting(room)) {
+      broadcastRoomUpdate(io, room);
+    }
+  });
+
+  socket.on('spyfall_vote', ({ roomId, targetId }: { roomId: string; targetId: string }) => {
+    const room = spyfallRoomManager.getRoom(roomId);
+    if (room && spyfallGameEngine.castVote(room, socket.id, targetId)) {
+      broadcastRoomUpdate(io, room);
+    }
+  });
+
+  socket.on('spyfall_spy_guess', ({ roomId, locationId }: { roomId: string; locationId: string }) => {
+    const room = spyfallRoomManager.getRoom(roomId);
+    if (room && spyfallGameEngine.spyGuessLocation(room, socket.id, locationId)) {
+      broadcastRoomUpdate(io, room);
+    }
+  });
+
+  socket.on('spyfall_time_up', ({ roomId }: { roomId: string }) => {
+    const room = spyfallRoomManager.getRoom(roomId);
+    if (room && socket.id === room.hostId && room.phase === 'PLAYING') {
+      spyfallGameEngine.endTimer(room);
+      broadcastRoomUpdate(io, room);
+    }
+  });
+
+  // --- Codenames Specific Handlers ---
+  socket.on('codenames_join_team', ({ roomId, team }: { roomId: string; team: Team }) => {
+    const room = codenamesRoomManager.getRoom(roomId);
+    if (room && codenamesGameEngine.joinTeam(room, socket.id, team)) {
+      broadcastRoomUpdate(io, room);
+    }
+  });
+
+  socket.on('codenames_toggle_spymaster', ({ roomId }: { roomId: string }) => {
+    const room = codenamesRoomManager.getRoom(roomId);
+    if (room && codenamesGameEngine.toggleSpymaster(room, socket.id)) {
+      broadcastRoomUpdate(io, room);
+    }
+  });
+
+  socket.on('codenames_randomize_teams', ({ roomId }: { roomId: string }) => {
+    const room = codenamesRoomManager.getRoom(roomId);
+    if (room && socket.id === room.hostId && codenamesGameEngine.randomizeTeams(room)) {
+      broadcastRoomUpdate(io, room);
+    }
+  });
+
+  socket.on('codenames_give_clue', ({ roomId, word, number }: { roomId: string; word: string; number: number }) => {
+    const room = codenamesRoomManager.getRoom(roomId);
+    if (room) {
+      const res = codenamesGameEngine.giveClue(room, socket.id, word, number);
+      if (res.ok) {
+        broadcastRoomUpdate(io, room);
+      } else {
+        socket.emit('game_error', res.error || 'ไม่สามารถส่งคำใบ้ได้');
+      }
+    }
+  });
+
+  socket.on('codenames_guess', ({ roomId, cardIndex }: { roomId: string; cardIndex: number }) => {
+    const room = codenamesRoomManager.getRoom(roomId);
+    if (room) {
+      const res = codenamesGameEngine.guessCard(room, socket.id, cardIndex);
+      if (res.ok) {
+        broadcastRoomUpdate(io, room);
+      } else {
+        socket.emit('game_error', res.error || 'ไม่สามารถทายคำได้');
+      }
+    }
+  });
+
+  socket.on('codenames_end_turn', ({ roomId }: { roomId: string }) => {
+    const room = codenamesRoomManager.getRoom(roomId);
+    if (room && codenamesGameEngine.endTurn(room, socket.id)) {
+      broadcastRoomUpdate(io, room);
     }
   });
 
