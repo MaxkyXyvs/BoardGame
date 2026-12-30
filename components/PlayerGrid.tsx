@@ -4,6 +4,7 @@ import { Player } from '../types';
 interface PlayerGridProps {
   players: Record<string, Player>;
   moderatorMode?: boolean;
+  hideRoles?: boolean;
   onKillPlayer?: (id: string) => void;
   onRevivePlayer?: (id: string) => void;
   onMutePlayer?: (id: string) => void;
@@ -13,6 +14,7 @@ interface PlayerGridProps {
 export default function PlayerGrid({
   players,
   moderatorMode = false,
+  hideRoles = false,
   onKillPlayer,
   onRevivePlayer,
   onMutePlayer,
@@ -39,7 +41,7 @@ export default function PlayerGrid({
           const role = player.role;
           const team = role?.team;
 
-          const teamBorder = !role
+          const teamBorder = !role || hideRoles
             ? 'border-slate-800'
             : team === 'werewolf'
             ? 'border-rose-950/40 bg-rose-950/5'
@@ -69,8 +71,8 @@ export default function PlayerGrid({
                   </span>
                 </div>
 
-                {/* Role (revealed for host or if dead/revealed) */}
-                {role && (
+                {/* Role (revealed for host unless Blind Mode is enabled) */}
+                {role && !hideRoles && (
                   <div className="mt-1 flex items-center gap-1.5">
                     <span className={`text-[10px] font-bold ${
                       team === 'werewolf' ? 'text-rose-400' : team === 'villager' ? 'text-blue-400' : 'text-amber-400'
@@ -78,6 +80,11 @@ export default function PlayerGrid({
                       {role.nameTh}
                     </span>
                     <span className="text-[8px] opacity-40 font-mono uppercase">({role.nameEn})</span>
+                  </div>
+                )}
+                {role && hideRoles && (
+                  <div className="mt-1 flex items-center gap-1.5">
+                    <span className="text-[10px] font-mono text-slate-500">🔒 ซ่อนบทบาท</span>
                   </div>
                 )}
               </div>

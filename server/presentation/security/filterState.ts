@@ -5,9 +5,10 @@ import { GameRoom, Player } from '../../domain/value-objects/types';
  * Normal players should not know other players' roles, lovers, or actions.
  */
 export function filterStateForPlayer(room: GameRoom, playerId: string): any {
-  // If the user is the Moderator/Host, send the complete room state
+  // If the user is the Moderator/Host, send a cloned complete room state
+  // (cloning ensures React always detects state updates and re-renders)
   if (playerId === room.hostId) {
-    return room;
+    return JSON.parse(JSON.stringify(room));
   }
 
   const viewingPlayer = room.players[playerId];

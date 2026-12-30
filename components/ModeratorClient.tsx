@@ -23,6 +23,7 @@ export default function ModeratorClient({ roomId }: { roomId: string }) {
   const votingEmittedRef = useRef<number>(0);
   const phaseStartTimeRef = useRef<number>(0);
   const [showGallery, setShowGallery] = useState(false);
+  const [blindMode, setBlindMode] = useState(true);
   const [modTarget1, setModTarget1] = useState('');
   const [modTarget2, setModTarget2] = useState('');
   const [modFeedback, setModFeedback] = useState<string | null>(null);
@@ -311,6 +312,7 @@ export default function ModeratorClient({ roomId }: { roomId: string }) {
 
   const playersList = Object.values(room.players);
   const currentPhase = room.status === 'night' ? room.nightTimeline[room.phaseIndex] : null;
+  const shouldHideRoles = blindMode && room.status !== 'game_over';
 
   return (
     <main className="min-h-screen flex flex-col p-6 max-w-5xl mx-auto gap-6">
@@ -333,6 +335,18 @@ export default function ModeratorClient({ roomId }: { roomId: string }) {
             className="px-4 py-2 text-xs font-bold rounded-lg border border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800 transition shadow-md whitespace-nowrap"
           >
             📖 คู่มือบทบาท
+          </button>
+
+          {/* Blind / Privacy Mode Toggle */}
+          <button
+            onClick={() => setBlindMode(!blindMode)}
+            className={`px-4 py-2 text-xs font-bold rounded-lg border transition whitespace-nowrap ${
+              blindMode
+                ? 'bg-amber-950/40 border-amber-500/50 text-amber-300'
+                : 'bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800'
+            }`}
+          >
+            {blindMode ? '🙈 ซ่อนบทบาท (เปิดอยู่)' : '👁️ แสดงบทบาท (ปิดการซ่อน)'}
           </button>
 
           {/* TTS voice bot toggler */}
@@ -430,15 +444,21 @@ export default function ModeratorClient({ roomId }: { roomId: string }) {
                   {room.nightActions[currentPhase.roleId] ? (
                     <div className="flex flex-col gap-2">
                       <div className="bg-slate-900 border border-slate-800 rounded-lg p-3 text-xs text-center text-green-400 font-medium">
-                        🎯 ดำเนินการแล้ว: {
-                          room.players[room.nightActions[currentPhase.roleId].targetId1 || '']?.name || 'ไม่มีเป้าหมาย'
-                        } {
-                          room.nightActions[currentPhase.roleId].targetId2
-                            ? `, ${room.players[room.nightActions[currentPhase.roleId].targetId2 || '']?.name}`
-                            : ''
-                        }
+                        {shouldHideRoles ? (
+                          '🎯 ผู้เล่นดำเนินการแล้ว (ซ่อนเป้าหมายในโหมด Blind)'
+                        ) : (
+                          <>
+                            🎯 ดำเนินการแล้ว: {
+                              room.players[room.nightActions[currentPhase.roleId].targetId1 || '']?.name || 'ไม่มีเป้าหมาย'
+                            } {
+                              room.nightActions[currentPhase.roleId].targetId2
+                                ? `, ${room.players[room.nightActions[currentPhase.roleId].targetId2 || '']?.name}`
+                                : ''
+                            }
+                          </>
+                        )}
                       </div>
-                      {modFeedback && (
+                      {modFeedback && !shouldHideRoles && (
                         <div className="bg-indigo-950/40 border border-indigo-500/20 text-indigo-300 rounded-lg p-3 text-xs text-center font-medium font-mono">
                           ℹ️ ผลลัพธ์จากการตรวจสอบ: {modFeedback}
                         </div>
@@ -634,6 +654,7 @@ export default function ModeratorClient({ roomId }: { roomId: string }) {
             <PlayerGrid
               players={room.players}
               moderatorMode={true}
+              hideRoles={shouldHideRoles}
               onKillPlayer={handleKillPlayer}
               onRevivePlayer={handleRevivePlayer}
               onMutePlayer={handleMutePlayer}
@@ -646,18 +667,30 @@ export default function ModeratorClient({ roomId }: { roomId: string }) {
             
             {/* Secrets inspection for Moderator */}
             <div className="glass-panel rounded-2xl p-5 flex flex-col gap-3">
-              <h4 className="text-xs font-bold text-slate-300 font-mono tracking-widest uppercase">
-                🔍 ข้อมูลลับผู้ดำเนินรายการ (Inspect)
-              </h4>
+              <div className="flex items-center justify-between gap-2">
+                <h4 className="text-xs font-bold text-slate-300 font-mono tracking-widest uppercase">
+                  🔍 ข้อมูลลับผู้ดำเนินรายการ
+                </h4>
+                <button
+                  onClick={() => setBlindMode(!blindMode)}
+                  className="text-[10px] px-2 py-1 rounded border border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800 transition"
+                >
+                  {shouldHideRoles ? '👁️ แสดง' : '🙈 ซ่อน'}
+                </button>
+              </div>
               <div className="flex flex-col gap-2 max-h-[220px] overflow-y-auto pr-1">
                 {playersList.map((p) => (
                   <div key={p.id} className="flex justify-between items-center text-xs p-2 bg-slate-950/50 rounded-lg border border-slate-900">
                     <span className="font-bold text-slate-300">{p.name}</span>
-                    <span className={`font-semibold ${
-                      p.role?.team === 'werewolf' ? 'text-rose-400' : p.role?.team === 'villager' ? 'text-blue-400' : 'text-amber-400'
-                    }`}>
-                      {p.role?.nameTh}
-                    </span>
+                    {shouldHideRoles ? (
+                      <span className="font-mono text-slate-500">🔒 ••••••</span>
+                    ) : (
+                      <span className={`font-semibold ${
+                        p.role?.team === 'werewolf' ? 'text-rose-400' : p.role?.team === 'villager' ? 'text-blue-400' : 'text-amber-400'
+                      }`}>
+                        {p.role?.nameTh}
+                      </span>
+                    )}
                   </div>
                 ))}
               </div>

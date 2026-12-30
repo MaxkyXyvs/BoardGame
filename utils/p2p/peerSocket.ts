@@ -14,6 +14,14 @@ function makeLocalId(): string {
   return `local_${Math.random().toString(36).slice(2, 14)}`;
 }
 
+function cloneArgs(args: any[]): any[] {
+  try {
+    return JSON.parse(JSON.stringify(args));
+  } catch {
+    return args;
+  }
+}
+
 class EventEmitter {
   private listeners = new Map<string, Set<Listener>>();
 
@@ -179,9 +187,11 @@ export class PeerSocket {
     if (this.hostServerSocket) return this.hostServerSocket;
 
     const sock = new VirtualServerSocket(this.id, (ev, outArgs) => {
-      // Deliver asynchronously so React effects/state stay clean
+      // Deep-clone so React always sees a fresh object reference and re-renders
+      // (matches real Socket.IO JSON serialization behavior)
+      const cloned = cloneArgs(outArgs);
       queueMicrotask(() => {
-        this.clientEmitter.dispatch(ev, ...outArgs);
+        this.clientEmitter.dispatch(ev, ...cloned);
       });
     });
 
