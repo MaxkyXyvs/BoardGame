@@ -12,13 +12,16 @@ interface LanguageContextType {
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguageState] = useState<Language>('th');
+  const [language, setLanguageState] = useState<Language>('la');
 
   useEffect(() => {
-    // Load language from localStorage if available
+    // Load language from localStorage if available, defaulting to Lao ('la')
     const savedLang = localStorage.getItem('werewolf_language') as Language;
     if (savedLang && (savedLang === 'th' || savedLang === 'la')) {
       setLanguageState(savedLang);
+    } else {
+      setLanguageState('la');
+      localStorage.setItem('werewolf_language', 'la');
     }
   }, []);
 

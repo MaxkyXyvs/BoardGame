@@ -19,7 +19,7 @@ const notoLao = Noto_Sans_Lao({
 
 export const metadata: Metadata = {
   title: "BoardGame",
-  description: "ระบบช่วยเล่นบอร์ดเกมออนไลน์ฟรี ภาษาไทย 100% เล่นง่ายผ่านหน้าเว็บ",
+  description: "ລະບົບຊ່ວຍຫຼິ້ນບອດເກມອອນລາຍຟຣີ ພາສາລາວ 100% ຫຼິ້ນງ່າຍຜ່ານໜ້າເວັບ",
   manifest: `${process.env.NEXT_PUBLIC_BASE_PATH || ''}/manifest.json`,
   appleWebApp: {
     capable: true,
@@ -42,13 +42,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="th" className={`dark ${kanit.variable} ${notoLao.variable}`}>
+    <html lang="lo" className={`dark ${kanit.variable} ${notoLao.variable}`}>
       <head>
         {/* PWA & favicon icons — added directly to avoid Next.js /icon.png route conflict */}
         <link rel="icon" type="image/png" sizes="192x192" href={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/icon-192.png`} />
         <link rel="apple-touch-icon" sizes="180x180" href={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/apple-touch-icon.png`} />
       </head>
-      <body className="font-sans bg-slate-950 text-slate-100 min-h-screen antialiased">
+      <body className="font-lao bg-slate-950 text-slate-100 min-h-screen antialiased">
         <LanguageProvider>
           {children}
         </LanguageProvider>

@@ -146,7 +146,7 @@ export default function HomeClient() {
   const handleCreateRoom = (e: React.FormEvent) => {
     e.preventDefault();
     if ((selectedGame === 'exploding_kittens' || selectedGame === 'dalmuti' || selectedGame === 'tienlen' || selectedGame === 'spyfall' || selectedGame === 'codenames' || selectedGame === 'forbidden') && !name.trim()) {
-      setError('กรุณากรอกชื่อเล่นของคุณเพื่อตั้งห้อง');
+      setError(language === 'la' ? 'ກະລຸນາໃສ່ຊື່ຫຼິ້ນຂອງເຈົ້າເພື່ອສ້າງຫ້ອງ' : 'กรุณากรอกชื่อเล่นของคุณเพื่อตั้งห้อง');
       return;
     }
     setLoading(true);
@@ -158,11 +158,11 @@ export default function HomeClient() {
   const handleJoinRoom = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
-      setError('กรุณากรอกชื่อเล่นของคุณ');
+      setError(language === 'la' ? 'ກະລຸນາໃສ່ຊື່ຫຼິ້ນຂອງເຈົ້າ' : 'กรุณากรอกชื่อเล่นของคุณ');
       return;
     }
     if (!roomId.trim() || roomId.length !== 6) {
-      setError('กรุณากรอกรหัสห้อง 6 หลัก');
+      setError(language === 'la' ? 'ກະລຸນາໃສ່ລະຫັດຫ້ອງ 6 ຫຼັກ' : 'กรุณากรอกรหัสห้อง 6 หลัก');
       return;
     }
     setLoading(true);
@@ -224,11 +224,13 @@ export default function HomeClient() {
             </div>
             <h2 className="text-xl font-bold text-white mb-2 w-full text-center">Ultimate Werewolf</h2>
             <p className="text-xs text-slate-400 text-center leading-relaxed">
-              เกมบลัฟระดับตำนาน ค้นหาหมาป่าที่แฝงตัวอยู่ในหมู่บ้านของคุณ
+              {language === 'la'
+                ? 'ເກມຈັບຜິດລະດັບຕຳນານ ຄົ້ນຫາໝາປ່າທີ່ແຝງຕົວຢູ່ໃນໝູ່ບ້ານຂອງເຈົ້າ'
+                : 'เกมบลัฟระดับตำนาน ค้นหาหมาป่าที่แฝงตัวอยู่ในหมู่บ้านของคุณ'}
             </p>
             <div className="mt-6 flex gap-2">
               <div className="px-4 py-1.5 rounded-full bg-emerald-950/50 border border-emerald-500/30 text-emerald-400 text-[10px] font-bold tracking-wide">
-                พร้อมเล่น
+                {language === 'la' ? 'ພ້ອມຫຼິ້ນ' : 'พร้อมเล่น'}
               </div>
             </div>
           </button>
@@ -243,11 +245,13 @@ export default function HomeClient() {
             </div>
             <h2 className="text-xl font-bold text-white mb-2 w-full text-center">Exploding Kittens</h2>
             <p className="text-xs text-slate-400 text-center leading-relaxed">
-              เกมแมวระเบิดสุดป่วน! จับไพ่ วางแผน และพยายามเป็นผู้รอดชีวิตคนสุดท้าย
+              {language === 'la'
+                ? 'ເກມແມວລະເບີດສຸດປ່ວນ! ຈົ່ວໄພ້ ວາງແຜນ ແລະ ເອົາຕົວລອດເປັນຄົນສຸດທ້າຍ'
+                : 'เกมแมวระเบิดสุดป่วน! จับไพ่ วางแผน และพยายามเป็นผู้รอดชีวิตคนสุดท้าย'}
             </p>
             <div className="mt-6 flex gap-2">
               <div className="px-4 py-1.5 rounded-full bg-emerald-950/50 border border-emerald-500/30 text-emerald-400 text-[10px] font-bold tracking-wide">
-                พร้อมเล่น
+                {language === 'la' ? 'ພ້ອມຫຼິ້ນ' : 'พร้อมเล่น'}
               </div>
             </div>
           </button>
@@ -262,11 +266,13 @@ export default function HomeClient() {
             </div>
             <h2 className="text-xl font-bold text-white mb-2 w-full text-center">The Great Dalmuti</h2>
             <p className="text-xs text-slate-400 text-center leading-relaxed">
-              เกมไพ่ทาสสุดฮา! ชิงตำแหน่งราชา หรือทนรับกรรมในฐานะทาส
+              {language === 'la'
+                ? 'ເກມໄພ້ທາດສຸດຮາ! ຊິງຕຳແໜ່ງລາຊາ ຫຼື ຕ້ອງສົ່ງພາສີໃນຖານະທາດ'
+                : 'เกมไพ่ทาสสุดฮา! ชิงตำแหน่งราชา หรือทนรับกรรมในฐานะทาส'}
             </p>
             <div className="mt-6 flex gap-2">
               <div className="px-4 py-1.5 rounded-full bg-emerald-950/50 border border-emerald-500/30 text-emerald-400 text-[10px] font-bold tracking-wide">
-                พร้อมเล่น
+                {language === 'la' ? 'ພ້ອມຫຼິ້ນ' : 'พร้อมเล่น'}
               </div>
             </div>
           </button>
@@ -279,13 +285,17 @@ export default function HomeClient() {
             <div className="w-16 h-16 rounded-2xl bg-emerald-950/50 border border-emerald-500/30 flex items-center justify-center mb-6 shadow-inner text-3xl">
               🃏
             </div>
-            <h2 className="text-xl font-bold text-white mb-2 w-full text-center">Tiến Lên (ไพ่สิบสาม)</h2>
+            <h2 className="text-xl font-bold text-white mb-2 w-full text-center">
+              {language === 'la' ? 'Tiến Lên (ໄພ້ສິບສາມ)' : 'Tiến Lên (ไพ่สิบสาม)'}
+            </h2>
             <p className="text-xs text-slate-400 text-center leading-relaxed">
-              เกมไพ่สิบสามสุดมันส์! วางแผน ตัดแต้ม 2 บอมบ์คู่เรียง ชิงตำแหน่งผู้ชนะ!
+              {language === 'la'
+                ? 'ເກມໄພ້ສິບສາມສຸດມັນ! ວາງແຜນ ຕັດແຕ້ມ 2 ບອມຄູ່ລຽງ ຊິງຜູ້ຊະນະ!'
+                : 'เกมไพ่สิบสามสุดมันส์! วางแผน ตัดแต้ม 2 บอมบ์คู่เรียง ชิงตำแหน่งผู้ชนะ!'}
             </p>
             <div className="mt-6 flex gap-2">
               <div className="px-4 py-1.5 rounded-full bg-emerald-950/50 border border-emerald-500/30 text-emerald-400 text-[10px] font-bold tracking-wide">
-                พร้อมเล่น
+                {language === 'la' ? 'ພ້ອມຫຼິ້ນ' : 'พร้อมเล่น'}
               </div>
             </div>
           </button>
@@ -298,13 +308,17 @@ export default function HomeClient() {
             <div className="w-16 h-16 rounded-2xl bg-cyan-950/50 border border-cyan-500/30 flex items-center justify-center mb-6 shadow-inner text-3xl">
               🕵️
             </div>
-            <h2 className="text-xl font-bold text-white mb-2 w-full text-center">Spyfall (จับสายลับ)</h2>
+            <h2 className="text-xl font-bold text-white mb-2 w-full text-center">
+              {language === 'la' ? 'Spyfall (ຈັບສາຍລັບ)' : 'Spyfall (จับสายลับ)'}
+            </h2>
             <p className="text-xs text-slate-400 text-center leading-relaxed">
-              50 สถานที่ 400 บทบาท! ซักถามจับผิดหาสายลับให้เจอ ก่อนสายลับทายสถานที่ถูก!
+              {language === 'la'
+                ? '50 ສະຖານທີ່ 400 ບົດບາດ! ຊັກຖາມຈັບຜິດຫາສາຍລັບໃຫ້ເຈີ ກ່ອນສາຍລັບທາຍຖືກ!'
+                : '50 สถานที่ 400 บทบาท! ซักถามจับผิดหาสายลับให้เจอ ก่อนสายลับทายสถานที่ถูก!'}
             </p>
             <div className="mt-6 flex gap-2">
               <div className="px-4 py-1.5 rounded-full bg-cyan-950/50 border border-cyan-500/30 text-cyan-400 text-[10px] font-bold tracking-wide">
-                ใหม่ • 50 สถานที่
+                {language === 'la' ? 'ໃໝ່ • 50 ສະຖານທີ່' : 'ใหม่ • 50 สถานที่'}
               </div>
             </div>
           </button>
@@ -317,13 +331,17 @@ export default function HomeClient() {
             <div className="w-16 h-16 rounded-2xl bg-indigo-950/50 border border-indigo-500/30 flex items-center justify-center mb-6 shadow-inner text-3xl">
               🔐
             </div>
-            <h2 className="text-xl font-bold text-white mb-2 w-full text-center">Codenames (รหัสลับ)</h2>
+            <h2 className="text-xl font-bold text-white mb-2 w-full text-center">
+              {language === 'la' ? 'Codenames (ລະຫັດລັບ)' : 'Codenames (รหัสลับ)'}
+            </h2>
             <p className="text-xs text-slate-400 text-center leading-relaxed">
-              แบ่ง 2 ทีมแดง vs น้ำเงิน! ใบ้ 1 คำให้ลูกทีมทายคำ 25 ใบ ระวังคำสีดำ!
+              {language === 'la'
+                ? 'ແບ່ງ 2 ທີມແດງ vs ນ້ຳເງິນ! ໃບ້ 1 ຄຳໃຫ້ລູກທີມທາຍ 25 ໃບ ລະວັງຄຳສີດຳ!'
+                : 'แบ่ง 2 ทีมแดง vs น้ำเงิน! ใบ้ 1 คำให้ลูกทีมทายคำ 25 ใบ ระวังคำสีดำ!'}
             </p>
             <div className="mt-6 flex gap-2">
               <div className="px-4 py-1.5 rounded-full bg-indigo-950/50 border border-indigo-500/30 text-indigo-300 text-[10px] font-bold tracking-wide">
-                ใหม่ • 250 คำไทย
+                {language === 'la' ? 'ໃໝ່ • 250 ຄຳ' : 'ใหม่ • 250 คำไทย'}
               </div>
             </div>
           </button>
@@ -360,7 +378,7 @@ export default function HomeClient() {
               }}
               className="text-xs font-bold text-slate-400 hover:text-white transition flex items-center gap-1"
             >
-              <span>←</span> กลับไปหน้าเลือกเกม
+              <span>←</span> {language === 'la' ? 'ກັບໄປໜ້າເລືອກເກມ' : 'กลับไปหน้าเลือกเกม'}
             </button>
 
             {(selectedGame === 'werewolf' || selectedGame === 'dalmuti' || selectedGame === 'exploding_kittens') && (
@@ -376,7 +394,9 @@ export default function HomeClient() {
                 }}
                 className="px-4 py-2 rounded-lg bg-slate-900 border border-slate-700 hover:border-slate-500 hover:bg-slate-800 text-slate-300 font-bold text-xs transition-all flex items-center gap-2 shadow-md"
               >
-                {selectedGame === 'werewolf' ? 'คู่มือบทบาท (Role Gallery)' : 'คู่มือไพ่ (Card Gallery)'}
+                {selectedGame === 'werewolf'
+                  ? (language === 'la' ? 'ຄູ່ມືບົດບາດ (Role Gallery)' : 'คู่มือบทบาท (Role Gallery)')
+                  : (language === 'la' ? 'ຄູ່ມືໄພ້ (Card Gallery)' : 'คู่มือไพ่ (Card Gallery)')}
               </button>
             )}
           </div>
@@ -417,7 +437,7 @@ export default function HomeClient() {
                'Exploding Kittens'}
             </h2>
             <span className="text-[10px] mt-2 px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-400">
-              {selectedGame === 'werewolf' ? 'ระบบช่วยเหลือภาษาไทย 100%' : 'การ์ดและ UI ภาษาไทย'}
+              {language === 'la' ? 'ລະບົບບອດເກມພາສາລາວ • Noto Sans Lao' : 'การ์ดและ UI ภาษาไทย'}
             </span>
           </div>
 
@@ -430,7 +450,7 @@ export default function HomeClient() {
                   : 'text-slate-400 hover:text-white hover:bg-slate-800/40'
               }`}
             >
-              📱 เข้าร่วมเล่นเกม
+              📱 {language === 'la' ? 'ເຂົ້າຮ່ວມຫຼິ້ນເກມ' : 'เข้าร่วมเล่นเกม'}
             </button>
             <button
               onClick={() => { setMode('create'); setError(''); }}
@@ -440,7 +460,7 @@ export default function HomeClient() {
                   : 'text-slate-400 hover:text-white hover:bg-slate-800/40'
               }`}
             >
-              🖥️ สร้างห้องเกม (Host)
+              🖥️ {language === 'la' ? 'ສ້າງຫ້ອງເກມ (Host)' : 'สร้างห้องเกม (Host)'}
             </button>
           </div>
 
@@ -449,19 +469,21 @@ export default function HomeClient() {
               <form onSubmit={handleJoinRoom} className="flex flex-col gap-4">
                 <div className="flex flex-col gap-1.5">
                   <div className="flex justify-between items-center">
-                    <label className="text-xs text-slate-400 font-medium">ชื่อเล่นของคุณ</label>
+                    <label className="text-xs text-slate-400 font-medium">
+                      {language === 'la' ? 'ຊື່ຫຼິ້ນຂອງເຈົ້າ' : 'ชื่อเล่นของคุณ'}
+                    </label>
                     <button
                       type="button"
                       onClick={handleRandomName}
                       className="text-[10px] text-rose-400 hover:text-rose-300 font-medium px-2 py-0.5 rounded bg-rose-500/10 border border-rose-500/20 transition flex items-center gap-1"
                     >
-                      🎲 สุ่มชื่อภาษาอังกฤษ
+                      🎲 {language === 'la' ? 'ສຸ່ມຊື່' : 'สุ่มชื่อภาษาอังกฤษ'}
                     </button>
                   </div>
                   <input
                     type="text"
                     maxLength={15}
-                    placeholder="กรอกชื่อเล่น (ภาษาไทย/อังกฤษ)"
+                    placeholder={language === 'la' ? 'ໃສ່ຊື່ຫຼິ້ນ (ລາວ/ໄທ/ອັງກິດ)' : 'กรอกชื่อเล่น (ภาษาไทย/อังกฤษ)'}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     disabled={loading}
@@ -470,7 +492,9 @@ export default function HomeClient() {
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-xs text-slate-400 font-medium">รหัสห้อง (6 หลัก)</label>
+                  <label className="text-xs text-slate-400 font-medium">
+                    {language === 'la' ? 'ລະຫັດຫ້ອງ (6 ຫຼັກ)' : 'รหัสห้อง (6 หลัก)'}
+                  </label>
                   <div className="flex gap-2 justify-between">
                     {otp.map((digit, index) => (
                       <input
@@ -499,7 +523,7 @@ export default function HomeClient() {
                   {loading ? (
                     <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
                   ) : (
-                    'เข้าร่วมห้องรับรอง'
+                    language === 'la' ? 'ເຂົ້າຮ່ວມຫ້ອງຫຼິ້ນເກມ' : 'เข้าร่วมห้องรับรอง'
                   )}
                 </button>
               </form>
@@ -526,19 +550,21 @@ export default function HomeClient() {
                 {(selectedGame === 'exploding_kittens' || selectedGame === 'dalmuti' || selectedGame === 'tienlen' || selectedGame === 'spyfall' || selectedGame === 'codenames' || selectedGame === 'forbidden') && (
                   <div className="flex flex-col gap-1.5 border-b border-slate-800 pb-4 mb-2">
                     <div className="flex justify-between items-center">
-                      <label className="text-xs text-slate-400 font-medium">ชื่อเล่นของคุณ</label>
+                      <label className="text-xs text-slate-400 font-medium">
+                        {language === 'la' ? 'ຊື່ຫຼິ້ນຂອງເຈົ້າ' : 'ชื่อเล่นของคุณ'}
+                      </label>
                       <button
                         type="button"
                         onClick={handleRandomName}
                         className="text-[10px] text-amber-400 hover:text-amber-300 font-medium px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/20 transition flex items-center gap-1"
                       >
-                        🎲 สุ่มชื่อภาษาอังกฤษ
+                        🎲 {language === 'la' ? 'ສຸ່ມຊື່' : 'สุ่มชื่อภาษาอังกฤษ'}
                       </button>
                     </div>
                     <input
                       type="text"
                       maxLength={15}
-                      placeholder="กรอกชื่อเล่น (ภาษาไทย/อังกฤษ)"
+                      placeholder={language === 'la' ? 'ໃສ່ຊື່ຫຼິ້ນ (ລາວ/ໄທ/ອັງກິດ)' : 'กรอกชื่อเล่น (ภาษาไทย/อังกฤษ)'}
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       disabled={loading}
@@ -557,7 +583,9 @@ export default function HomeClient() {
                   {loading ? (
                     <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
                   ) : (
-                    selectedGame === 'werewolf' ? 'สร้างห้องผู้ดำเนินรายการใหม่' : 'สร้างห้องเกมใหม่'
+                    selectedGame === 'werewolf'
+                      ? (language === 'la' ? 'ສ້າງຫ້ອງຜູ້ດຳເນີນເກມໃໝ່' : 'สร้างห้องผู้ดำเนินรายการใหม่')
+                      : (language === 'la' ? 'ສ້າງຫ້ອງເກມໃໝ່' : 'สร้างห้องเกมใหม่')
                   )}
                 </button>
               </form>
