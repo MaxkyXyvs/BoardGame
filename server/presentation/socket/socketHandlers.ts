@@ -18,11 +18,14 @@ import { SpyfallGameState } from '../../domain/spyfall/types';
 import * as codenamesRoomManager from '../../domain/codenames/roomManager';
 import * as codenamesGameEngine from '../../domain/codenames/gameEngine';
 import { CodenamesGameState, Team } from '../../domain/codenames/types';
+import * as forbiddenRoomManager from '../../domain/forbidden/roomManager';
+import * as forbiddenGameEngine from '../../domain/forbidden/gameEngine';
+import { ForbiddenGameState } from '../../domain/forbidden/types';
 
 const activeBotTimers: Record<string, boolean> = {};
 const hostMigrationTimers: Record<string, NodeJS.Timeout> = {};
 
-export function broadcastRoomUpdate(io: Server, room: GameRoom | EKGameState | DalmutiGameState | TienLenGameState | SpyfallGameState | CodenamesGameState) {
+export function broadcastRoomUpdate(io: Server, room: GameRoom | EKGameState | DalmutiGameState | TienLenGameState | SpyfallGameState | CodenamesGameState | ForbiddenGameState) {
   if ('gameType' in room) {
     if (room.gameType === 'exploding_kittens') {
       const ekRoom = room as EKGameState;
@@ -150,6 +153,18 @@ export function broadcastRoomUpdate(io: Server, room: GameRoom | EKGameState | D
         const hostState = codenamesRoomManager.filterStateForPlayer(cnRoom, cnRoom.hostId);
         io.to(cnRoom.hostId).emit('room_update', hostState);
       }
+    } else if (room.gameType === 'forbidden') {
+      const fbRoom = room as ForbiddenGameState;
+      for (const socketId of Object.keys(fbRoom.players)) {
+        if (!socketId.startsWith('bot_')) {
+          const filteredState = forbiddenRoomManager.filterStateForPlayer(fbRoom, socketId);
+          io.to(socketId).emit('room_update', filteredState);
+        }
+      }
+      if (!fbRoom.players[fbRoom.hostId]) {
+        const hostState = forbiddenRoomManager.filterStateForPlayer(fbRoom, fbRoom.hostId);
+        io.to(fbRoom.hostId).emit('room_update', hostState);
+      }
     }
   } else {
     const wwRoom = room as GameRoom;
@@ -194,6 +209,11 @@ export function registerSocketHandlers(io: Server, socket: Socket) {
       if (name) {
         codenamesRoomManager.joinRoom(room.id, socket.id, name);
       }
+    } else if (gameType === 'forbidden') {
+      room = forbiddenRoomManager.createRoom(socket.id);
+      if (name) {
+        forbiddenRoomManager.joinRoom(room.id, socket.id, name);
+      }
     } else {
       room = wwRoomManager.createRoom(socket.id);
     }
@@ -227,6 +247,10 @@ export function registerSocketHandlers(io: Server, socket: Socket) {
     if (!room) {
       room = codenamesRoomManager.getRoom(formattedId);
       if (room) gameType = 'codenames';
+    }
+    if (!room) {
+      room = forbiddenRoomManager.getRoom(formattedId);
+      if (room) gameType = 'forbidden';
     }
 
     // Try loading from Redis if not found in RAM
@@ -290,6 +314,8 @@ export function registerSocketHandlers(io: Server, socket: Socket) {
       success = spyfallRoomManager.joinRoom(formattedId, socket.id, name);
     } else if (gameType === 'codenames') {
       success = codenamesRoomManager.joinRoom(formattedId, socket.id, name);
+    } else if (gameType === 'forbidden') {
+      success = forbiddenRoomManager.joinRoom(formattedId, socket.id, name);
     } else {
       success = wwRoomManager.joinRoom(formattedId, socket.id, name);
     }
@@ -309,7 +335,9 @@ export function registerSocketHandlers(io: Server, socket: Socket) {
               ? spyfallRoomManager.getRoom(formattedId)
               : gameType === 'codenames'
                 ? codenamesRoomManager.getRoom(formattedId)
-                : wwRoomManager.getRoom(formattedId);
+                : gameType === 'forbidden'
+                  ? forbiddenRoomManager.getRoom(formattedId)
+                  : wwRoomManager.getRoom(formattedId);
       if (room) {
         // Cancel host migration if host reconnected
         if (room.hostId === socket.id && hostMigrationTimers[formattedId]) {
@@ -408,6 +436,17 @@ export function registerSocketHandlers(io: Server, socket: Socket) {
         broadcastRoomUpdate(io, room);
       } else {
         socket.emit('game_error', res.error || 'ไม่สามารถเริ่มเกมได้');
+      }
+      return;
+    }
+
+    room = forbiddenRoomManager.getRoom(roomId);
+    if (room && socket.id === room.hostId) {
+      const res = forbiddenGameEngine.startGame(room);
+      if (res.ok) {
+        broadcastRoomUpdate(io, room);
+      } else {
+        socket.emit('game_error', res.error || 'ບໍ່ສາມາດເລີ່ມເກມໄດ້');
       }
       return;
     }
@@ -574,6 +613,14 @@ export function registerSocketHandlers(io: Server, socket: Socket) {
       broadcastRoomUpdate(io, cnRoom);
       return;
     }
+
+    // Forbidden Word (Lao)
+    const fbRoom = forbiddenRoomManager.getRoom(roomId);
+    if (fbRoom && socket.id === fbRoom.hostId) {
+      forbiddenRoomManager.resetRoom(fbRoom.id);
+      broadcastRoomUpdate(io, fbRoom);
+      return;
+    }
   });
 
   // 12. Add Bot for testing (Host) - Supported for all games
@@ -643,6 +690,17 @@ export function registerSocketHandlers(io: Server, socket: Socket) {
       broadcastRoomUpdate(io, room);
       return;
     }
+
+    // 12.7 Forbidden Word (Lao)
+    room = forbiddenRoomManager.getRoom(roomId);
+    if (room && socket.id === room.hostId && room.phase === 'LOBBY') {
+      const botCount = Object.values(room.players).filter((p: any) => p.id.startsWith('bot_')).length;
+      const botId = `bot_${Date.now()}_${botCount}`;
+      const botName = `🤖 ບອທທົດສອບ ${botCount + 1}`;
+      forbiddenRoomManager.joinRoom(roomId, botId, botName);
+      broadcastRoomUpdate(io, room);
+      return;
+    }
   });
 
   socket.on('kick_player', ({ roomId, playerId }: { roomId: string; playerId: string }) => {
@@ -679,6 +737,12 @@ export function registerSocketHandlers(io: Server, socket: Socket) {
     room = codenamesRoomManager.getRoom(roomId);
     if (room && socket.id === room.hostId && room.phase === 'LOBBY') {
       codenamesRoomManager.leaveRoom(roomId, playerId);
+      broadcastRoomUpdate(io, room);
+      return;
+    }
+    room = forbiddenRoomManager.getRoom(roomId);
+    if (room && socket.id === room.hostId && room.phase === 'LOBBY') {
+      forbiddenRoomManager.leaveRoom(roomId, playerId);
       broadcastRoomUpdate(io, room);
     }
   });
@@ -967,6 +1031,28 @@ export function registerSocketHandlers(io: Server, socket: Socket) {
   socket.on('codenames_end_turn', ({ roomId }: { roomId: string }) => {
     const room = codenamesRoomManager.getRoom(roomId);
     if (room && codenamesGameEngine.endTurn(room, socket.id)) {
+      broadcastRoomUpdate(io, room);
+    }
+  });
+
+  // --- Forbidden Word (Lao) Specific Handlers ---
+  socket.on('forbidden_set_lives', ({ roomId, lives }: { roomId: string; lives: number }) => {
+    const room = forbiddenRoomManager.getRoom(roomId);
+    if (room && socket.id === room.hostId && forbiddenGameEngine.setStartingLives(room, lives)) {
+      broadcastRoomUpdate(io, room);
+    }
+  });
+
+  socket.on('forbidden_hit', ({ roomId, targetId }: { roomId: string; targetId: string }) => {
+    const room = forbiddenRoomManager.getRoom(roomId);
+    if (room && forbiddenGameEngine.callHit(room, socket.id, targetId)) {
+      broadcastRoomUpdate(io, room);
+    }
+  });
+
+  socket.on('forbidden_reroll', ({ roomId, targetId }: { roomId: string; targetId: string }) => {
+    const room = forbiddenRoomManager.getRoom(roomId);
+    if (room && socket.id === room.hostId && forbiddenGameEngine.rerollPlayerWord(room, socket.id, targetId)) {
       broadcastRoomUpdate(io, room);
     }
   });

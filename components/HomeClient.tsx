@@ -58,6 +58,9 @@ export default function HomeClient() {
       } else if (gameType === 'codenames') {
         localStorage.setItem(`nickname_${newRoomId}`, name);
         router.push(`/codenames?room=${encodeURIComponent(newRoomId)}`);
+      } else if (gameType === 'forbidden') {
+        localStorage.setItem(`nickname_${newRoomId}`, name);
+        router.push(`/forbidden?room=${encodeURIComponent(newRoomId)}`);
       } else {
         router.push(`/moderator?room=${encodeURIComponent(newRoomId)}`);
       }
@@ -80,6 +83,8 @@ export default function HomeClient() {
         router.push(`/spyfall?room=${encodeURIComponent(joinedRoomId)}`);
       } else if (gameType === 'codenames') {
         router.push(`/codenames?room=${encodeURIComponent(joinedRoomId)}`);
+      } else if (gameType === 'forbidden') {
+        router.push(`/forbidden?room=${encodeURIComponent(joinedRoomId)}`);
       } else {
         router.push(`/lobby?room=${encodeURIComponent(joinedRoomId)}`);
       }
@@ -140,7 +145,7 @@ export default function HomeClient() {
 
   const handleCreateRoom = (e: React.FormEvent) => {
     e.preventDefault();
-    if ((selectedGame === 'exploding_kittens' || selectedGame === 'dalmuti' || selectedGame === 'tienlen' || selectedGame === 'spyfall' || selectedGame === 'codenames') && !name.trim()) {
+    if ((selectedGame === 'exploding_kittens' || selectedGame === 'dalmuti' || selectedGame === 'tienlen' || selectedGame === 'spyfall' || selectedGame === 'codenames' || selectedGame === 'forbidden') && !name.trim()) {
       setError('กรุณากรอกชื่อเล่นของคุณเพื่อตั้งห้อง');
       return;
     }
@@ -322,11 +327,30 @@ export default function HomeClient() {
               </div>
             </div>
           </button>
+
+          <button
+            onClick={() => setSelectedGame('forbidden')}
+            className="group relative flex flex-col items-center text-left font-lao bg-slate-900/60 border border-slate-800 hover:border-fuchsia-500/50 rounded-3xl p-8 transition-all hover:shadow-[0_0_30px_rgba(217,70,239,0.18)] hover:-translate-y-1 overflow-hidden"
+          >
+            <div className="absolute top-0 right-0 w-32 h-32 rounded-full pointer-events-none transition-all duration-300 group-hover:opacity-100 opacity-50" style={{ background: 'radial-gradient(circle, rgba(217,70,239,0.18) 0%, rgba(217,70,239,0) 70%)' }}></div>
+            <div className="w-16 h-16 rounded-2xl bg-fuchsia-950/50 border border-fuchsia-500/30 flex items-center justify-center mb-6 shadow-inner text-3xl">
+              🙊
+            </div>
+            <h2 className="text-xl font-bold text-white mb-2 w-full text-center">ຄຳຕ້ອງຫ້າມ (ລາວ)</h2>
+            <p className="text-xs text-slate-400 text-center leading-relaxed">
+              ເກມຄຳຕ້ອງຫ້າມພາສາລາວ 130 ຄຳ! ເຫັນຄຳຂອງໝູ່ໝົດ ຍົກເວັ້ນຄຳຕົວເອງ!
+            </p>
+            <div className="mt-6 flex gap-2">
+              <div className="px-4 py-1.5 rounded-full bg-fuchsia-950/50 border border-fuchsia-500/30 text-fuchsia-300 text-[10px] font-bold tracking-wide">
+                ໃໝ່ • ພາສາລາວ
+              </div>
+            </div>
+          </button>
         </div>
         </>
       )}
 
-      {selectedGame && (selectedGame === 'werewolf' || selectedGame === 'exploding_kittens' || selectedGame === 'dalmuti' || selectedGame === 'tienlen' || selectedGame === 'spyfall' || selectedGame === 'codenames') && (
+      {selectedGame && (selectedGame === 'werewolf' || selectedGame === 'exploding_kittens' || selectedGame === 'dalmuti' || selectedGame === 'tienlen' || selectedGame === 'spyfall' || selectedGame === 'codenames' || selectedGame === 'forbidden') && (
         <div className="w-full max-w-md flex flex-col gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
           <div className="flex justify-between items-center w-full">
             <button
@@ -364,6 +388,7 @@ export default function HomeClient() {
               selectedGame === 'tienlen' ? 'border-emerald-500/30 bg-emerald-950/30 shadow-emerald-500/30' :
               selectedGame === 'spyfall' ? 'border-cyan-500/30 bg-cyan-950/30 shadow-cyan-500/30' :
               selectedGame === 'codenames' ? 'border-indigo-500/30 bg-indigo-950/30 shadow-indigo-500/30' :
+              selectedGame === 'forbidden' ? 'border-fuchsia-500/30 bg-fuchsia-950/30 shadow-fuchsia-500/30' :
               'border-amber-500/30 bg-amber-950/30 shadow-amber-500/30'
             }`}>
               {selectedGame === 'exploding_kittens' ? (
@@ -376,16 +401,19 @@ export default function HomeClient() {
                 <span className="text-2xl">🕵️</span>
               ) : selectedGame === 'codenames' ? (
                 <span className="text-2xl">🔐</span>
+              ) : selectedGame === 'forbidden' ? (
+                <span className="text-2xl">🙊</span>
               ) : (
                 <span className="text-2xl">🃏</span>
               )}
             </div>
-            <h2 className="text-2xl font-black text-white">
+            <h2 className={`text-2xl font-black text-white ${selectedGame === 'forbidden' ? 'font-lao' : ''}`}>
               {selectedGame === 'werewolf' ? 'Ultimate Werewolf' : 
                selectedGame === 'dalmuti' ? 'The Great Dalmuti' : 
                selectedGame === 'tienlen' ? 'เตี๊ยนเลน / Tiến Lên' :
                selectedGame === 'spyfall' ? 'Spyfall (จับสายลับ)' :
                selectedGame === 'codenames' ? 'Codenames (รหัสลับ)' :
+               selectedGame === 'forbidden' ? 'ຄຳຕ້ອງຫ້າມ (ພາສາລາວ)' :
                'Exploding Kittens'}
             </h2>
             <span className="text-[10px] mt-2 px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-400">
@@ -489,11 +517,13 @@ export default function HomeClient() {
                       ? 'คุณจะสร้างห้องสำหรับเล่น Spyfall (จับสายลับ — 50 สถานที่ 400 บทบาท) และร่วมเล่นด้วยได้ทันทีโดยไม่ต้องมีกรรมการ'
                       : selectedGame === 'codenames'
                       ? 'คุณจะสร้างห้องสำหรับเล่น Codenames (รหัสลับ — แบ่งทีมแดง vs น้ำเงิน) และร่วมเล่นด้วยได้ทันทีโดยไม่ต้องมีกรรมการ'
+                      : selectedGame === 'forbidden'
+                      ? 'ສ້າງຫ້ອງເກມຄຳຕ້ອງຫ້າມພາສາລາວ (Noto Sans Lao) — ທຸກຄົນຈະເຫັນຄຳຂອງໝູ່ໝົດ ຍົກເວັ້ນຄຳຂອງຕົວເອງ!'
                       : 'คุณจะสร้างห้องสำหรับเล่นเกมแมวระเบิด และเข้าร่วมเล่นเป็นคนแรกในฐานะหัวหน้าห้อง'}
                   </p>
                 </div>
 
-                {(selectedGame === 'exploding_kittens' || selectedGame === 'dalmuti' || selectedGame === 'tienlen' || selectedGame === 'spyfall' || selectedGame === 'codenames') && (
+                {(selectedGame === 'exploding_kittens' || selectedGame === 'dalmuti' || selectedGame === 'tienlen' || selectedGame === 'spyfall' || selectedGame === 'codenames' || selectedGame === 'forbidden') && (
                   <div className="flex flex-col gap-1.5 border-b border-slate-800 pb-4 mb-2">
                     <div className="flex justify-between items-center">
                       <label className="text-xs text-slate-400 font-medium">ชื่อเล่นของคุณ</label>
