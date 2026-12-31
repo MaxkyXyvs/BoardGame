@@ -171,6 +171,7 @@ export function playCards(room: GameRoom, playerId: string, cardIds: string[]): 
   player.hand = player.hand.filter(c => !cardIds.includes(c.id));
   const newCombo = { ...combo, playerId } as any;
   room.pile = newCombo;
+  room.roundHistory.push(newCombo);
 
   // Clear passed status because a new play is made
   room.passedPlayers = [];
@@ -274,6 +275,7 @@ export function cutBomb(room: GameRoom, playerId: string, cardIds: string[]): { 
   player.hand = player.hand.filter(c => !cardIds.includes(c.id));
   const newCombo = { ...combo, playerId } as any;
   room.pile = newCombo;
+  room.roundHistory.push(newCombo);
 
   // Since a bomb cut happened, the cutter is now back in the game round (even if they had passed)
   if (hasPassed) {

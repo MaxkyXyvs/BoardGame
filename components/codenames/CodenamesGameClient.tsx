@@ -248,7 +248,10 @@ export default function CodenamesGameClient({ roomId }: { roomId: string }) {
                 </button>
                 <button
                   onClick={() => getSocket().emit('start_game', { roomId })}
-                  disabled={redTeam.length < 2 || blueTeam.length < 2}
+                  disabled={
+                    redTeam.filter((p) => !p.isBot).length < 2 ||
+                    blueTeam.filter((p) => !p.isBot).length < 2
+                  }
                   className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-xs font-black text-white shadow-lg shadow-emerald-600/20"
                 >
                   เริ่มเกม 🔐
@@ -258,9 +261,14 @@ export default function CodenamesGameClient({ roomId }: { roomId: string }) {
               <span className="text-xs text-slate-400">⏳ รอหัวหน้าห้องเริ่มเกม...</span>
             )}
           </div>
-          {(redTeam.length < 2 || blueTeam.length < 2) && (
+          {(redTeam.filter((p) => !p.isBot).length < 2 ||
+            blueTeam.filter((p) => !p.isBot).length < 2) && (
             <p className="text-xs text-amber-400 text-center">
-              ต้องมีผู้เล่นทีมละอย่างน้อย 2 คน (รวม 4 คนขึ้นไป) เพื่อเริ่มเกม
+              แต่ละทีมต้องมีผู้เล่นจริงอย่างน้อย 2 คน (หัวหน้าทีม 1 + ลูกทีม 1 รวมอย่างน้อย 4 คน)
+              เนื่องจากบอทยังไม่สามารถใบ้คำหรือทายคำแทนได้
+              {redTeam.filter((p) => !p.isBot).length +
+                blueTeam.filter((p) => !p.isBot).length >=
+                4 && ' — กด "สุ่มทีม + หัวหน้า" หรือย้ายทีม'}
             </p>
           )}
         </div>

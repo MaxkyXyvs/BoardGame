@@ -234,7 +234,7 @@ export default function DalmutiGameClient({ roomId }: { roomId: string }) {
   };
 
   const copyRoomId = () => {
-    navigator.clipboard.writeText(roomId);
+    navigator.clipboard?.writeText(roomId).catch(() => {});
     setIsCopied(true);
     setTimeout(() => setIsCopied(false), 2000);
   };
@@ -258,7 +258,7 @@ export default function DalmutiGameClient({ roomId }: { roomId: string }) {
           </button>
           
           <div className="bg-[#0f0a00] border border-[#f0c040]/20 rounded-xl p-4 flex flex-col items-center">
-            <span className="text-xs text-[#f0c040]/50 mb-1">รหัสห้อง (4 หลัก)</span>
+            <span className="text-xs text-[#f0c040]/50 mb-1">รหัสห้อง (6 หลัก)</span>
             <div className="flex items-center gap-3">
               <span className="text-4xl font-mono font-bold text-white tracking-widest">{roomId}</span>
               <button 

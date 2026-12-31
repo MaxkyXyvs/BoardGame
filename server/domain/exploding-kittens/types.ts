@@ -59,5 +59,12 @@ export interface EKGameState {
   favorTargetId: string | null;
   favorRequesterId: string | null;
   
+  // Revealed See the Future cards (set only after Nope window resolves without cancellation)
+  futurePeek?: {
+    playerId: string;
+    cards: EKCard[];
+    revealId: string;
+  } | null;
+
   winnerId: string | null;
 }

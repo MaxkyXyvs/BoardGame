@@ -210,11 +210,34 @@ export default function GameClient({ roomId }: { roomId: string }) {
     return (
       <main className="min-h-screen flex flex-col p-4 md:p-6 max-w-2xl mx-auto justify-center items-center gap-6">
         <h2 className="text-2xl font-black text-amber-500 animate-pulse">ตรวจสอบบทบาทของคุณ</h2>
-        <RoleCard role={me.role!} revealed={roleRevealed} />
+        {me.role ? (
+          <div
+            role="button"
+            tabIndex={0}
+            aria-pressed={roleRevealed}
+            aria-label={roleRevealed ? 'ซ่อนบทบาทลับ' : 'แตะเพื่อเปิดดูบทบาทลับ'}
+            onClick={() => {
+              sounds.play('click');
+              setRoleRevealed(prev => !prev);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                sounds.play('click');
+                setRoleRevealed(prev => !prev);
+              }
+            }}
+            className="w-[260px] h-[390px] sm:w-[280px] sm:h-[420px] shrink-0 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-2xl"
+          >
+            <RoleCard role={me.role} revealed={roleRevealed} />
+          </div>
+        ) : (
+          <p className="text-sm text-slate-400">กำลังโหลดข้อมูลบทบาทของคุณ...</p>
+        )}
         <button
           onClick={() => {
             sounds.play('click');
-            setRoleRevealed(!roleRevealed);
+            setRoleRevealed(prev => !prev);
           }}
           className="text-xs px-5 py-2.5 rounded-xl border border-slate-800 bg-slate-900/60 hover:bg-slate-800 hover:text-white text-slate-400 font-bold transition"
         >
@@ -291,12 +314,33 @@ export default function GameClient({ roomId }: { roomId: string }) {
       </div>
 
       <div className="flex flex-col items-center justify-center py-6 gap-4">
-        <RoleCard role={me.role!} revealed={roleRevealed} />
+        {me.role && (
+          <div
+            role="button"
+            tabIndex={0}
+            aria-pressed={roleRevealed}
+            aria-label={roleRevealed ? 'ซ่อนบทบาทลับ' : 'แตะเพื่อเปิดดูบทบาทลับ'}
+            onClick={() => {
+              sounds.play('click');
+              setRoleRevealed(prev => !prev);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                sounds.play('click');
+                setRoleRevealed(prev => !prev);
+              }
+            }}
+            className="w-[260px] h-[390px] sm:w-[280px] sm:h-[420px] shrink-0 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-2xl"
+          >
+            <RoleCard role={me.role} revealed={roleRevealed} />
+          </div>
+        )}
         
         <button
           onClick={() => {
             sounds.play('click');
-            setRoleRevealed(!roleRevealed);
+            setRoleRevealed(prev => !prev);
           }}
           className="text-xs px-5 py-2.5 rounded-xl border border-slate-800 bg-slate-900/60 hover:bg-slate-800 hover:text-white text-slate-400 font-bold transition"
         >

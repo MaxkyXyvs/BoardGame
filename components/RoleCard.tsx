@@ -3,6 +3,8 @@ import Image from 'next/image';
 import { Role } from '../types';
 import { useLanguage } from './LanguageContext';
 
+import { assetPath } from '../utils/assetPath';
+
 interface RoleCardProps {
   role: Role;
   revealed?: boolean;
@@ -58,7 +60,7 @@ export default function RoleCard({ role, revealed = true }: RoleCardProps) {
             {role.imageUrl ? (
               <div className="absolute inset-0 overflow-hidden">
                 <Image
-                  src={role.imageUrl}
+                  src={assetPath(role.imageUrl)}
                   alt={roleName || role.nameEn}
                   fill
                   sizes="(max-width: 768px) 150px, 240px"

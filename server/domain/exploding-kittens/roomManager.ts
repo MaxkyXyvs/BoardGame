@@ -144,6 +144,7 @@ export function resetRoom(room: EKGameState) {
   room.pendingAction = null;
   room.nopeCount = 0;
   room.nopeTimeoutAt = null;
+  room.futurePeek = null;
   room.defusingPlayerId = null;
   room.drawnKitten = null;
   room.favorTargetId = null;
@@ -157,7 +158,7 @@ export function resetRoom(room: EKGameState) {
   }
 }
 
-// Generate a random 4-character room code
+// Generate a random 6-character room code
 function generateRoomId(): string {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
   let id = '';
@@ -175,15 +176,17 @@ export function filterStateForPlayer(room: EKGameState, playerId: string): any {
   // Clone state
   const state = JSON.parse(JSON.stringify(room));
   
-  // Hide deck, but if See the Future is active for this player, send the top 3 cards
+  // Hide deck; only send top 3 cards AFTER See the Future passes the Nope window
   state.deckCount = state.deck.length;
   if (
-    room.phase === 'WAITING_FOR_NOPE' &&
-    room.pendingAction?.cardPlayed.type === 'SEE_THE_FUTURE' &&
-    room.pendingAction?.playerId === playerId
+    room.phase === 'PLAYING' &&
+    room.futurePeek &&
+    room.futurePeek.playerId === playerId
   ) {
-    state.futureCards = room.deck.slice(-3).reverse();
+    state.futureCards = room.futurePeek.cards;
+    state.futureRevealId = room.futurePeek.revealId;
   }
+  delete state.futurePeek;
   delete state.deck; // Client doesn't need to know the deck order!
 
   // Hide drawnKitten unless it's waiting for defuse

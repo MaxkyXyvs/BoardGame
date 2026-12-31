@@ -181,7 +181,7 @@ export default function ModeratorClient({ roomId }: { roomId: string }) {
   useEffect(() => {
     if (room?.status === 'day_discussion' && room.discussionEndsAt) {
       const updateTimer = () => {
-        const remaining = Math.max(0, Math.floor((room.discussionEndsAt! - Date.now()) / 1000));
+        const remaining = Math.max(0, Math.ceil((room.discussionEndsAt! - Date.now()) / 1000));
         setDiscussionTimer(remaining);
       };
       updateTimer();
@@ -193,9 +193,19 @@ export default function ModeratorClient({ roomId }: { roomId: string }) {
   }, [room?.status, room?.discussionEndsAt]);
 
   useEffect(() => {
-    if (discussionTimer === 0 && room?.status === 'day_discussion' && discussionEmittedRef.current !== room.nightCount) {
+    if (
+      discussionTimer === 0 &&
+      room?.status === 'day_discussion' &&
+      Boolean(room.discussionEndsAt) &&
+      discussionEmittedRef.current !== room.nightCount
+    ) {
       const timer = setTimeout(() => {
-        if (room?.status === 'day_discussion' && discussionEmittedRef.current !== room.nightCount) {
+        if (
+          room?.status === 'day_discussion' &&
+          Boolean(room.discussionEndsAt) &&
+          Date.now() >= room.discussionEndsAt! &&
+          discussionEmittedRef.current !== room.nightCount
+        ) {
           discussionEmittedRef.current = room.nightCount;
           const socket = getSocket();
           socket.emit('start_voting', { roomId });
@@ -203,7 +213,7 @@ export default function ModeratorClient({ roomId }: { roomId: string }) {
       }, 500);
       return () => clearTimeout(timer);
     }
-  }, [discussionTimer, room?.status, room?.nightCount, roomId]);
+  }, [discussionTimer, room?.status, room?.discussionEndsAt, room?.nightCount, roomId]);
 
   // Auto-end Day Voting
   useEffect(() => {

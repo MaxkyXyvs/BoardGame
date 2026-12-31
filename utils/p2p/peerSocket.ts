@@ -6,6 +6,63 @@ import { registerSocketHandlers } from '../../server/presentation/socket/socketH
 type Listener = (...args: any[]) => void;
 
 const PEER_PREFIX = 'bg-p2p-room-';
+const TRANSIENT_PEER_ERRORS = new Set([
+  'network',
+  'server-error',
+  'socket-error',
+  'socket-closed',
+  'timeout',
+]);
+
+function isTransientPeerError(err: any): boolean {
+  const code = String(err?.type || '').toLowerCase();
+  if (TRANSIENT_PEER_ERRORS.has(code)) return true;
+  const msg = String(err?.message || '').toLowerCase();
+  return msg.includes('timeout');
+}
+
+function formatPeerErrorMessage(err: any, role: 'host' | 'guest'): string {
+  const code = String(err?.type || '').toLowerCase();
+  const rawMessage = String(err?.message || '');
+
+  if (code === 'peer-unavailable') {
+    return 'ไม่พบห้องนี้ หรือเจ้าของห้องปิดหน้าเว็บไปแล้ว';
+  }
+  if (code === 'unavailable-id') {
+    return 'รหัสห้องนี้ถูกใช้งานอยู่ชั่วคราว กรุณากดสร้างห้องใหม่อีกครั้ง';
+  }
+  if (code === 'browser-incompatible' || code === 'webrtc') {
+    return 'เบราว์เซอร์นี้ไม่รองรับการเชื่อมต่อ P2P (WebRTC) กรุณาลองใช้ Chrome/Safari/Edge รุ่นล่าสุด';
+  }
+  if (code === 'ssl-unavailable') {
+    return 'ระบบ P2P ต้องใช้งานผ่านการเชื่อมต่อแบบปลอดภัย (HTTPS)';
+  }
+  if (rawMessage.toLowerCase().includes('timeout')) {
+    return role === 'host'
+      ? 'เชื่อมต่อเซิร์ฟเวอร์กลาง P2P ใช้เวลานานเกินไป (timeout) กรุณาลองใหม่อีกครั้ง'
+      : 'ไม่พบห้องนี้ หรือการเชื่อมต่อไปยังเจ้าของห้องหมดเวลา (timeout)';
+  }
+  if (code === 'network' || code === 'server-error' || code === 'socket-error' || code === 'socket-closed') {
+    return role === 'host'
+      ? `ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์กลาง P2P ได้ชั่วคราว (${code}) กรุณาลองใหม่อีกครั้ง`
+      : `การเชื่อมต่อห้องขัดข้องชั่วคราว (${code}) กรุณาลองใหม่อีกครั้ง`;
+  }
+  if (rawMessage && /[ก-๙]/.test(rawMessage)) {
+    return rawMessage;
+  }
+  if (role === 'host') {
+    return code
+      ? `ไม่สามารถเปิดการเชื่อมต่อ P2P ได้ (${code}) กรุณาลองใหม่อีกครั้ง`
+      : 'ไม่สามารถเปิดการเชื่อมต่อ P2P ได้ กรุณาลองใหม่อีกครั้ง';
+  }
+  return code
+    ? `ไม่สามารถเชื่อมต่อเจ้าของห้องได้ (${code}) กรุณาลองใหม่อีกครั้ง`
+    : 'ไม่พบห้องนี้ หรือเชื่อมต่อเจ้าของห้องไม่สำเร็จ';
+}
+
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 function makeLocalId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -132,10 +189,15 @@ export class PeerSocket {
   private guestRoomId: string | null = null;
   private guestConnecting: Promise<boolean> | null = null;
   private guestConnsById = new Map<string, DataConnection>();
+  private createAttemptSeq = 0;
 
   private loadPeerJS(): Promise<typeof import('peerjs')> {
     if (!this.peerModulePromise) {
-      this.peerModulePromise = import('peerjs');
+      this.peerModulePromise = import('peerjs').catch((err) => {
+        // Clear cached rejection so a subsequent retry can re-attempt loading
+        this.peerModulePromise = null;
+        throw err;
+      });
     }
     return this.peerModulePromise;
   }
@@ -202,6 +264,8 @@ export class PeerSocket {
   }
 
   private async handleCreateRoom(payload: any): Promise<void> {
+    const attemptId = ++this.createAttemptSeq;
+
     // Clean up any previous guest connection
     this.closeGuestConnection();
     // Clean up any previous host peer
@@ -227,7 +291,9 @@ export class PeerSocket {
     }
 
     if (!createdPayload) {
-      this.clientEmitter.dispatch('join_error', 'ไม่สามารถสร้างห้องได้ กรุณาลองใหม่');
+      if (attemptId === this.createAttemptSeq) {
+        this.clientEmitter.dispatch('join_error', 'ไม่สามารถสร้างห้องได้ กรุณาลองใหม่');
+      }
       return;
     }
 
@@ -236,18 +302,46 @@ export class PeerSocket {
     this.hostedRoomId = formattedId;
 
     try {
-      await this.startHostPeer(formattedId);
+      await this.startHostPeerWithRetry(formattedId, attemptId);
+      if (attemptId !== this.createAttemptSeq) {
+        return;
+      }
       this.connected = true;
       this.clientEmitter.dispatch('connect');
       this.clientEmitter.dispatch('room_created', createdPayload);
     } catch (err: any) {
+      if (attemptId !== this.createAttemptSeq) {
+        return;
+      }
       console.error('[P2P Host] Failed to open PeerJS host:', err);
       this.hostedRoomId = null;
-      this.clientEmitter.dispatch(
-        'join_error',
-        'ไม่สามารถเชื่อมต่อระบบ P2P ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่'
-      );
+      this.clientEmitter.dispatch('join_error', formatPeerErrorMessage(err, 'host'));
     }
+  }
+
+  private async startHostPeerWithRetry(roomId: string, attemptId: number): Promise<void> {
+    const maxAttempts = 2;
+    let lastError: any = null;
+
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      if (attemptId !== this.createAttemptSeq) {
+        throw new Error('Cancelled');
+      }
+      try {
+        await this.startHostPeer(roomId);
+        return;
+      } catch (err: any) {
+        lastError = err;
+        const canRetry = attempt < maxAttempts && isTransientPeerError(err);
+        if (!canRetry) {
+          throw err;
+        }
+        console.warn(`[P2P Host] Transient error on attempt ${attempt}, retrying...`, err);
+        await wait(600);
+      }
+    }
+
+    throw lastError;
   }
 
   private async startHostPeer(roomId: string): Promise<void> {
@@ -255,6 +349,7 @@ export class PeerSocket {
     const peerId = `${PEER_PREFIX}${roomId.toUpperCase()}`;
 
     await new Promise<void>((resolve, reject) => {
+      let settled = false;
       const peer = new Peer(peerId, {
         debug: 1,
         config: {
@@ -265,20 +360,50 @@ export class PeerSocket {
         },
       });
 
+      const destroyQuietly = () => {
+        try {
+          if (!peer.destroyed) peer.destroy();
+        } catch {}
+      };
+
       const timer = setTimeout(() => {
-        peer.destroy();
+        if (settled) return;
+        settled = true;
+        destroyQuietly();
         reject(new Error('PeerJS host open timeout'));
       }, 15000);
 
       peer.on('open', () => {
+        if (settled) {
+          destroyQuietly();
+          return;
+        }
+        settled = true;
         clearTimeout(timer);
         this.hostPeer = peer;
         resolve();
       });
 
+      peer.on('disconnected', () => {
+        // Attempt automatic signaling reconnect if this peer is still active
+        if (this.hostPeer === peer && !peer.destroyed) {
+          try {
+            peer.reconnect();
+          } catch (err) {
+            console.warn('[P2P Host] Failed to reconnect signaling server:', err);
+          }
+        }
+      });
+
       peer.on('error', (err) => {
-        clearTimeout(timer);
-        reject(err);
+        if (!settled) {
+          settled = true;
+          clearTimeout(timer);
+          destroyQuietly();
+          reject(err);
+          return;
+        }
+        console.warn('[P2P Host] Runtime PeerJS error:', err);
       });
 
       peer.on('connection', (conn) => {
@@ -369,42 +494,73 @@ export class PeerSocket {
         this.guestPeer = peer;
 
         await new Promise<void>((resolve, reject) => {
-          const timer = setTimeout(() => reject(new Error('Peer open timeout')), 15000);
-          peer.on('open', (assignedId) => {
+          let settled = false;
+          const timer = setTimeout(() => {
+            if (settled) return;
+            settled = true;
+            reject(new Error('Peer open timeout'));
+          }, 15000);
+
+          const onOpen = (assignedId: string) => {
+            if (settled) return;
+            settled = true;
             clearTimeout(timer);
+            peer.off('error', onError);
             this.id = assignedId;
             resolve();
-          });
-          peer.on('error', (err) => {
+          };
+
+          const onError = (err: any) => {
+            if (settled) return;
+            settled = true;
             clearTimeout(timer);
+            peer.off('open', onOpen);
             reject(err);
-          });
+          };
+
+          peer.on('open', onOpen);
+          peer.on('error', onError);
         });
 
         const conn = peer.connect(hostPeerId, { reliable: true });
         this.guestConn = conn;
 
         await new Promise<void>((resolve, reject) => {
-          const timer = setTimeout(
-            () => reject(new Error('ไม่พบห้องนี้ หรือเจ้าของห้องปิดหน้าเว็บไปแล้ว')),
-            12000
-          );
-          conn.on('open', () => {
+          let settled = false;
+          const timer = setTimeout(() => {
+            if (settled) return;
+            settled = true;
+            peer.off('error', onPeerError);
+            reject(new Error('ไม่พบห้องนี้ หรือเจ้าของห้องปิดหน้าเว็บไปแล้ว'));
+          }, 12000);
+
+          const onConnOpen = () => {
+            if (settled) return;
+            settled = true;
             clearTimeout(timer);
+            peer.off('error', onPeerError);
             resolve();
-          });
-          conn.on('error', (err) => {
+          };
+
+          const onConnError = (err: any) => {
+            if (settled) return;
+            settled = true;
             clearTimeout(timer);
+            peer.off('error', onPeerError);
             reject(err);
-          });
-          peer.on('error', (err: any) => {
+          };
+
+          const onPeerError = (err: any) => {
+            if (settled) return;
+            settled = true;
             clearTimeout(timer);
-            if (err?.type === 'peer-unavailable') {
-              reject(new Error('ไม่พบห้องนี้ หรือเจ้าของห้องปิดหน้าเว็บไปแล้ว'));
-            } else {
-              reject(err);
-            }
-          });
+            peer.off('error', onPeerError);
+            reject(err);
+          };
+
+          conn.on('open', onConnOpen);
+          conn.on('error', onConnError);
+          peer.on('error', onPeerError);
         });
 
         conn.on('data', (raw: any) => {
@@ -425,11 +581,7 @@ export class PeerSocket {
       } catch (err: any) {
         console.error('[P2P Guest] Failed to connect:', err);
         this.closeGuestConnection();
-        const msg =
-          err?.message && /[ก-๙]/.test(err.message)
-            ? err.message
-            : 'ไม่พบห้องนี้ หรือเชื่อมต่อเจ้าของห้องไม่สำเร็จ';
-        this.clientEmitter.dispatch('join_error', msg);
+        this.clientEmitter.dispatch('join_error', formatPeerErrorMessage(err, 'guest'));
         return false;
       } finally {
         this.guestConnecting = null;

@@ -34,6 +34,7 @@ export default function EKGameClient({ roomId }: { roomId: string }) {
   const [targetId, setTargetId] = useState<string | null>(null);
   const [defuseIndex, setDefuseIndex] = useState<number>(0);
   const [showGallery, setShowGallery] = useState(false);
+  const [dismissedFutureRevealId, setDismissedFutureRevealId] = useState<string | null>(null);
   const [isCopied, setIsCopied] = useState(false);
   const [isConnected, setIsConnected] = useState(true);
   const prevStateRef = React.useRef<any>(null);
@@ -691,11 +692,10 @@ export default function EKGameClient({ roomId }: { roomId: string }) {
         </div>
       )}
 
-      {/* ── SEE THE FUTURE MODAL ── */}
-      {gameState.phase === 'WAITING_FOR_NOPE' &&
-        gameState.pendingAction?.cardPlayed.type === 'SEE_THE_FUTURE' &&
-        gameState.pendingAction?.playerId === playerId &&
-        gameState.futureCards && (
+      {/* ── SEE THE FUTURE MODAL (only after Nope window resolves without cancellation) ── */}
+      {gameState.phase === 'PLAYING' &&
+        gameState.futureCards &&
+        gameState.futureRevealId !== dismissedFutureRevealId && (
           <div className="fixed inset-0 bg-black/85 flex items-center justify-center z-50 p-4">
             <div className="bg-[#160303] border border-pink-700/40 rounded-2xl p-5 w-full max-w-sm text-center shadow-[0_0_40px_rgba(236,72,153,0.2)] relative overflow-hidden">
               <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-pink-500/60 to-transparent" />
@@ -715,7 +715,12 @@ export default function EKGameClient({ roomId }: { roomId: string }) {
                   </div>
                 ))}
               </div>
-              <p className="text-[10px] text-rose-300/30 italic">หน้าต่างจะปิดเมื่อหมดเวลา Nope</p>
+              <button
+                onClick={() => setDismissedFutureRevealId(gameState.futureRevealId || null)}
+                className="w-full py-2.5 rounded-xl bg-pink-600/80 hover:bg-pink-500 text-white font-bold text-xs transition"
+              >
+                เข้าใจแล้ว (ปิดหน้าต่าง)
+              </button>
             </div>
           </div>
         )}

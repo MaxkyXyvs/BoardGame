@@ -78,6 +78,7 @@ export function filterStateForPlayer(room: GameRoom, playerId: string): any {
     selectedRoles: room.selectedRoles,
     logs: room.logs,
     nightCount: room.nightCount,
+    discussionEndsAt: room.status === 'day_discussion' ? room.discussionEndsAt : undefined,
     winner: room.winner,
     votes: room.votes || {},
     phaseIndex: room.status === 'night' ? room.phaseIndex : -1,

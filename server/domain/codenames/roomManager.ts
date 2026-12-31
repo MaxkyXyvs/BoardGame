@@ -3,9 +3,13 @@ import { CodenamesGameState, CodenamesPlayer } from './types';
 export const codenamesRooms: Record<string, CodenamesGameState> = {};
 
 function generateRoomId(): string {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
   let id = '';
   do {
-    id = Math.random().toString(36).substring(2, 8).toUpperCase();
+    id = '';
+    for (let i = 0; i < 6; i++) {
+      id += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
   } while (codenamesRooms[id]);
   return id;
 }

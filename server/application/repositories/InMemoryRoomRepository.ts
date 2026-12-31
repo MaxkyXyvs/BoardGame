@@ -77,8 +77,12 @@ function shuffle<T>(array: T[]): T[] {
 
 export function createRoom(hostId: string): GameRoom {
   let roomId = '';
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
   do {
-    roomId = Math.random().toString(36).substring(2, 8).toUpperCase();
+    roomId = '';
+    for (let i = 0; i < 6; i++) {
+      roomId += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
   } while (rooms[roomId]);
 
   const room: GameRoom = {
@@ -387,6 +391,7 @@ export function advanceNightPhase(roomId: string): boolean {
 
   // Transition to day
   room.status = 'day_discussion';
+  room.discussionEndsAt = Date.now() + 60000; // 60 seconds
   room.votes = {};
   return true;
 }
@@ -605,6 +610,7 @@ export function modRevivePlayer(roomId: string, playerId: string): boolean {
   if (room.status === 'game_over') {
     room.winner = null;
     room.status = 'day_discussion';
+    room.discussionEndsAt = Date.now() + 60000; // 60 seconds
     room.logs.push(`[ผู้ดูแล] ทำการดำเนินเกมต่อจากสถานะสิ้นสุดเกม`);
   }
 

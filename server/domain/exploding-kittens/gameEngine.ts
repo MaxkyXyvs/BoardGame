@@ -109,6 +109,7 @@ export function startGame(room: EKGameState): boolean {
   room.currentPlayerIndex = 0;
   room.phase = 'PLAYING';
   room.turnsRemaining = 1;
+  room.futurePeek = null;
   room.winnerId = null;
   room.logs.push('เกมแมวระเบิดเริ่มแล้ว!');
   
@@ -117,6 +118,7 @@ export function startGame(room: EKGameState): boolean {
 
 export function drawCard(room: EKGameState, playerId: string): boolean {
   if (room.phase !== 'PLAYING') return false;
+  room.futurePeek = null;
   const currentPid = room.playerOrder[room.currentPlayerIndex];
   if (playerId !== currentPid) return false;
 
@@ -209,6 +211,7 @@ function checkWinCondition(room: EKGameState) {
 
 export function playCard(room: EKGameState, playerId: string, cardIds: string[], targetId?: string): boolean {
   if (room.phase !== 'PLAYING') return false;
+  room.futurePeek = null;
   // Any player can Nope, but we handle Nope via a different event maybe, or here?
   // Let's say only current player can play normal cards.
   const currentPid = room.playerOrder[room.currentPlayerIndex];
@@ -281,6 +284,7 @@ export function playNope(room: EKGameState, playerId: string, cardId: string): b
   if (room.phase !== 'WAITING_FOR_NOPE' || !room.pendingAction) return false;
   
   const player = room.players[playerId];
+  if (!player || !player.isAlive) return false;
   const nopeIndex = player.hand.findIndex(c => c.id === cardId && c.type === 'NOPE');
   if (nopeIndex === -1) return false;
 
@@ -307,6 +311,7 @@ export function resolvePendingAction(room: EKGameState) {
   room.phase = 'PLAYING';
   room.pendingAction = null;
   room.nopeTimeoutAt = null;
+  room.futurePeek = null;
 
   if (isCanceled) {
     room.logs.push(`ผลของการ์ด ${action.cardPlayed.name} ถูกยกเลิก!`);
@@ -316,9 +321,12 @@ export function resolvePendingAction(room: EKGameState) {
   // Execute Action
   const type = action.cardPlayed.type;
   if (type === 'SEE_THE_FUTURE') {
-    // Reveal top 3 cards to player secretly. 
-    // We can do this by setting a state or emitting an event.
-    // For simplicity, we just add a log that they looked. The UI can fetch the state.
+    // Reveal top 3 cards only after the Nope window resolves without cancellation
+    room.futurePeek = {
+      playerId: action.playerId,
+      cards: room.deck.slice(-3).reverse(),
+      revealId: action.id,
+    };
     room.logs.push(`${room.players[action.playerId].name} แอบดูอนาคต 3 ใบแรก`);
   } else if (type === 'SHUFFLE') {
     shuffleDeck(room.deck);

@@ -49,8 +49,10 @@ export function randomizeTeams(room: CodenamesGameState): boolean {
 
   const reds = ids.filter((id) => room.players[id].team === 'red');
   const blues = ids.filter((id) => room.players[id].team === 'blue');
-  if (reds.length > 0) room.players[reds[0]].isSpymaster = true;
-  if (blues.length > 0) room.players[blues[0]].isSpymaster = true;
+  const redSpymaster = reds.find((id) => !room.players[id].isBot);
+  const blueSpymaster = blues.find((id) => !room.players[id].isBot);
+  if (redSpymaster) room.players[redSpymaster].isSpymaster = true;
+  if (blueSpymaster) room.players[blueSpymaster].isSpymaster = true;
 
   room.logs.push('สุ่มแบ่งทีมและหัวหน้าทีมเรียบร้อยแล้ว');
   return true;
@@ -68,9 +70,25 @@ export function startGame(room: CodenamesGameState): { ok: boolean; error?: stri
     return { ok: false, error: 'แต่ละทีมต้องมีผู้เล่นอย่างน้อย 2 คน (หัวหน้า 1 + ลูกทีม 1)' };
   }
 
-  // Auto-assign spymaster if missing
-  if (!reds.some((p) => p.isSpymaster)) reds[0].isSpymaster = true;
-  if (!blues.some((p) => p.isSpymaster)) blues[0].isSpymaster = true;
+  const humanReds = reds.filter((p) => !p.isBot);
+  const humanBlues = blues.filter((p) => !p.isBot);
+  if (humanReds.length < 2 || humanBlues.length < 2) {
+    return {
+      ok: false,
+      error:
+        'แต่ละทีมต้องมีผู้เล่นจริงอย่างน้อย 2 คน (หัวหน้าทีม 1 + ลูกทีม 1) เนื่องจากบอทยังไม่สามารถใบ้คำหรือทายคำแทนได้',
+    };
+  }
+
+  // Ensure each team's spymaster is a real (non-bot) player
+  if (!humanReds.some((p) => p.isSpymaster)) {
+    for (const p of reds) p.isSpymaster = false;
+    humanReds[0].isSpymaster = true;
+  }
+  if (!humanBlues.some((p) => p.isSpymaster)) {
+    for (const p of blues) p.isSpymaster = false;
+    humanBlues[0].isSpymaster = true;
+  }
 
   const startingTeam: Team = Math.random() < 0.5 ? 'red' : 'blue';
   const otherTeam: Team = startingTeam === 'red' ? 'blue' : 'red';
