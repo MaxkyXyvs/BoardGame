@@ -27,7 +27,7 @@ export function startGame(room: ForbiddenGameState): { ok: boolean; error?: stri
     p.isEliminated = false;
   }
 
-  room.usedWords = [...room.usedWords, ...assigned].slice(-120);
+  room.usedWords = [...room.usedWords, ...assigned].slice(-500);
   room.history = [];
   room.winnerId = null;
   room.winnerName = null;
@@ -74,7 +74,7 @@ export function callHit(
       .filter((w): w is string => Boolean(w));
     const newWord = pickRandomLaoWord([...room.usedWords, ...activeWords]);
     target.word = newWord;
-    room.usedWords = [...room.usedWords, newWord].slice(-120);
+    room.usedWords = [...room.usedWords, newWord].slice(-500);
   }
 
   // Check if only 1 player survives
@@ -102,7 +102,7 @@ export function rerollPlayerWord(room: ForbiddenGameState, callerId: string, tar
     .filter((w): w is string => Boolean(w));
   const newWord = pickRandomLaoWord([...room.usedWords, ...activeWords]);
   target.word = newWord;
-  room.usedWords = [...room.usedWords, newWord].slice(-120);
+  room.usedWords = [...room.usedWords, newWord].slice(-500);
   room.logs.push(`🔄 ປ່ຽນຄຳຕ້ອງຫ້າມໃໝ່ໃຫ້ ${target.name} ແລ້ວ`);
   return true;
 }

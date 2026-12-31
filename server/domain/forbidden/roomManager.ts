@@ -56,6 +56,11 @@ export function joinRoom(roomId: string, playerId: string, name: string): boolea
     );
     if (existing) {
       const [oldId, player] = existing;
+      // Only treat as a reconnect if the previous socket is disconnected;
+      // otherwise reject duplicate active names so a guest cannot hijack hostId.
+      if (player.isConnected) {
+        return false;
+      }
       delete room.players[oldId];
       player.id = playerId;
       player.isConnected = true;

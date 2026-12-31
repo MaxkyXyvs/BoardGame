@@ -175,6 +175,18 @@ Assert-Check 'EK client shows See the Future modal only after Nope resolves with
   (-not $ekClient.Contains('หน้าต่างจะปิดเมื่อหมดเวลา Nope'))
 )
 
+# 8. Forbidden prevents active duplicate-name host hijack & caches unique Lao words
+$forbiddenRoomMgr = Read-RepoFile 'server/domain/forbidden/roomManager.ts'
+Assert-Check 'Forbidden joinRoom rejects duplicate active names instead of hijacking hostId' (
+  $forbiddenRoomMgr.Contains('if (player.isConnected)') -and
+  $forbiddenRoomMgr.Contains('return false;')
+)
+$forbiddenWords = Read-RepoFile 'server/domain/forbidden/words.ts'
+Assert-Check 'Forbidden words caches UNIQUE_LAO_FORBIDDEN_WORDS for scalability' (
+  $forbiddenWords.Contains('const UNIQUE_LAO_FORBIDDEN_WORDS') -and
+  $forbiddenWords.Contains('const excludeSet = new Set(exclude);')
+)
+
 Write-Host ""
 Write-Host "Summary: $passed passed, $failed failed" -ForegroundColor Cyan
 if ($failed -gt 0) {
